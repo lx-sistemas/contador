@@ -1,492 +1,1337 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Contador de Entregas</title>
-    <!-- Carregando Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fonte Inter para máxima legibilidade -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #09090b; /* Zinc 950 */
-            color: #f4f4f5; /* Zinc 100 */
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CONTADOR DE ENTREGAS</title>
+
+  <!-- Meta tags PWA para experiência nativa no Android / iOS -->
+  <meta name="theme-color" content="#0b0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Favicon SVG inline -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0d10'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='%2310b981'/%3E%3Cpath d='M32 18v28M18 32h28' stroke='%230b0d10' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            appbg: '#0b0d10',
+            cardbg: '#15181e',
+            cardborder: '#252a34',
+            txtmain: '#f3f4f6',
+            txtmuted: '#8b949e',
+            emeraldaccent: '#10b981',
+            dangeraccent: '#ef4444',
+          }
         }
-        /* Feedback tátil/visual no botão gigante */
-        .btn-gigante {
-            transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.15s ease;
-        }
-        .btn-gigante:active {
-            transform: scale(0.95);
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3);
-        }
-        /* Animação suave para novo item no histórico */
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-item {
-            animation: slideIn 0.2s ease-out forwards;
-        }
-        /* Estilização discreta da barra de rolagem */
-        ::-webkit-scrollbar {
-            width: 5px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #18181b;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #3f3f46;
-            border-radius: 9999px;
-        }
-    </style>
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      background-color: #0b0d10;
+      color: #f3f4f6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Melhora a aparência do seletor nativo de data no tema escuro */
+    input[type="date"] {
+      color-scheme: dark;
+    }
+
+    /* Remove setinhas padrão do input numérico */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Efeito de toque rápido no botão principal */
+    .btn-press:active {
+      transform: scale(0.975);
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0d10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #252a34;
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col max-w-md mx-auto bg-zinc-950 text-zinc-100 shadow-2xl border-x border-zinc-900">
+<body class="bg-appbg text-txtmain min-h-screen flex flex-col antialiased selection:bg-emeraldaccent/30">
 
-    <!-- Topo: Data, Total do Dia e Ganho Estimado -->
-    <header class="sticky top-0 z-20 bg-zinc-950/95 backdrop-blur border-b border-zinc-800/80 px-4 pt-4 pb-3">
-        <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2">
-                <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <h1 class="text-sm font-bold tracking-wide uppercase text-zinc-300">Contador de Entregas</h1>
-            </div>
-            <span id="dataHojeBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300">
-                --/--/----
-            </span>
+  <!-- Container principal mobile-first -->
+  <div class="w-full max-w-md mx-auto flex-1 flex flex-col px-4 pt-4 pb-24">
+
+    <!-- 1. CABEÇALHO COM SELETOR DE DATA CLICÁVEL -->
+    <header class="mb-4">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Título à esquerda -->
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emeraldaccent shadow-[0_0_8px_rgba(16,185,129,0.7)] shrink-0"></span>
+          <h1 class="text-xs sm:text-sm font-extrabold tracking-wider uppercase text-txtmain truncate">
+            CONTADOR DE ENTREGAS
+          </h1>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-            <!-- Card Total de Entregas -->
-            <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3 flex flex-col justify-between">
-                <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Hoje</span>
-                <div class="flex items-baseline gap-1.5 mt-1">
-                    <span id="totalHoje" class="text-4xl font-black text-white leading-none">0</span>
-                    <span class="text-xs font-medium text-zinc-400">pacotes</span>
-                </div>
-            </div>
+        <!-- Controles de data à direita -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btnPrevDay" type="button" aria-label="Dia anterior"
+            class="w-8 h-8 rounded-full bg-cardbg border border-cardborder text-txtmuted hover:text-txtmain hover:border-txtmuted/50 flex items-center justify-center transition btn-press">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
 
-            <!-- Card Ganho Estimado -->
-            <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-3 flex flex-col justify-between">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] uppercase tracking-wider font-semibold text-zinc-400">Ganho Bruto</span>
-                    <button id="btnEditarValor" type="button" title="Editar valor por pacote"
-                        class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                        <span id="valorUnitarioLabel">R$ 2,30</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-                    </button>
-                </div>
-                <div class="flex items-baseline mt-1">
-                    <span id="ganhoHoje" class="text-2xl font-extrabold text-emerald-400 leading-none">R$ 0,00</span>
-                </div>
-            </div>
+          <!-- Pílula clicável de data com input nativo integrado -->
+          <div class="relative">
+            <button id="btnDatePill" type="button"
+              class="h-8 px-2.5 rounded-full bg-cardbg border border-cardborder hover:border-emeraldaccent/60 text-xs font-semibold text-txtmain flex items-center gap-1.5 transition btn-press">
+              <svg class="w-3.5 h-3.5 text-emeraldaccent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span id="selectedDateDisplay">19/12/2026</span>
+              <svg class="w-3 h-3 text-txtmuted shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <!-- Input nativo sobreposto invisível para garantir abertura em qualquer Android/iOS -->
+            <input id="datePickerInput" type="date" aria-label="Selecionar data"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+          </div>
+
+          <button id="btnNextDay" type="button" aria-label="Próximo dia"
+            class="w-8 h-8 rounded-full bg-cardbg border border-cardborder text-txtmuted hover:text-txtmain hover:border-txtmuted/50 flex items-center justify-center transition btn-press">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
         </div>
+      </div>
+
+      <!-- Botão "Ir para hoje" (exibido automaticamente quando data != hoje) -->
+      <div id="goToTodayWrap" class="hidden mt-2 flex justify-end">
+        <button id="btnGoToToday" type="button"
+          class="text-xs font-semibold text-emeraldaccent bg-emeraldaccent/10 border border-emeraldaccent/30 hover:bg-emeraldaccent/20 px-3 py-1 rounded-full flex items-center gap-1.5 transition btn-press">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+          </svg>
+          Ir para hoje
+        </button>
+      </div>
     </header>
 
-    <!-- Área Principal: Botão Gigante +1 e Desfazer -->
-    <main class="flex-1 flex flex-col px-4 py-4 gap-4">
-        <div class="flex flex-col gap-3">
-            <!-- Botão Gigante -->
-            <button id="btnMaisUm" type="button"
-                class="btn-gigante w-full h-36 rounded-3xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-zinc-950 font-black shadow-lg shadow-emerald-950/60 border border-emerald-400/40 flex flex-col items-center justify-center gap-1 cursor-pointer">
-                <span class="text-5xl leading-none tracking-tight">+1</span>
-                <span class="text-base uppercase tracking-widest font-extrabold opacity-90">Entrega</span>
-            </button>
-
-            <!-- Botão Secundário Desfazer -->
-            <button id="btnDesfazer" type="button"
-                class="w-full py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] border border-zinc-800 text-zinc-300 text-sm font-semibold flex items-center justify-center gap-2 transition disabled:opacity-40 disabled:pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-                <span>Desfazer última</span>
-            </button>
+    <!-- 2. CARTÕES DE RESUMO DA DATA SELECIONADA -->
+    <section class="grid grid-cols-2 gap-3 mb-4">
+      <!-- Cartão Esquerdo: Total de Pacotes -->
+      <div class="bg-cardbg border border-cardborder rounded-2xl p-4 flex flex-col justify-between">
+        <span id="daySummaryLabel" class="text-[11px] font-bold uppercase tracking-wider text-txtmuted">
+          HOJE
+        </span>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="dayCountValue" class="text-4xl font-extrabold text-txtmain leading-none tracking-tight">0</span>
+          <span class="text-xs font-medium text-txtmuted">pacotes</span>
         </div>
+      </div>
 
-        <!-- Seção de Histórico -->
-        <section class="flex-1 flex flex-col min-h-[220px] bg-zinc-900/50 border border-zinc-800/80 rounded-2xl overflow-hidden">
-            <div class="flex items-center justify-between px-3.5 py-2.5 bg-zinc-900 border-b border-zinc-800">
-                <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">
-                    Histórico (<span id="contadorFiltro">0</span>)
-                </span>
-                <!-- Filtro Hoje / Todas -->
-                <div class="inline-flex bg-zinc-950 p-0.5 rounded-xl border border-zinc-800">
-                    <button id="filtroHoje" type="button"
-                        class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-zinc-800 text-white transition">
-                        Hoje
-                    </button>
-                    <button id="filtroTodas" type="button"
-                        class="px-2.5 py-1 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 transition">
-                        Todas
-                    </button>
-                </div>
-            </div>
+      <!-- Cartão Direito: Ganho Bruto -->
+      <div class="bg-cardbg border border-cardborder rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-txtmuted leading-tight">
+            GANHO<br/>BRUTO
+          </span>
+          <button id="btnEditPrice" type="button"
+            class="px-2 py-0.5 rounded-full bg-emeraldaccent/15 border border-emeraldaccent/40 text-emeraldaccent text-[11px] font-bold flex items-center gap-1 hover:bg-emeraldaccent/25 transition btn-press shrink-0">
+            <span id="unitPriceBadge">R$ 2,30</span>
+            <span>✏️</span>
+          </button>
+        </div>
+        <div class="mt-2">
+          <span id="dayGrossValue" class="text-2xl sm:text-[26px] font-extrabold text-emeraldaccent leading-none tracking-tight">
+            R$ 0,00
+          </span>
+        </div>
+      </div>
+    </section>
 
-            <!-- Lista Rolável -->
-            <div id="listaHistorico" class="flex-1 overflow-y-auto divide-y divide-zinc-800/60 max-h-[340px]">
-                <!-- Itens inseridos via JS -->
-            </div>
-        </section>
-    </main>
+    <!-- 3. CONTROLES PRINCIPAIS -->
+    <section class="space-y-3 mb-5">
+      <!-- Botão gigante +1 ENTREGA -->
+      <button id="btnAddOne" type="button"
+        class="w-full py-6 rounded-2xl bg-emeraldaccent hover:bg-emerald-400 text-[#062419] font-extrabold shadow-[0_8px_24px_rgba(16,185,129,0.25)] flex flex-col items-center justify-center transition btn-press select-none">
+        <span class="text-4xl leading-none tracking-tight">+1</span>
+        <span class="text-xs tracking-[0.2em] uppercase mt-1 font-extrabold">ENTREGA</span>
+      </button>
 
-    <!-- Rodapé: Copiar Resumo e Limpar -->
-    <footer class="sticky bottom-0 z-10 bg-zinc-950/95 backdrop-blur border-t border-zinc-800/80 px-4 py-3 grid grid-cols-2 gap-3">
-        <button id="btnCopiarResumo" type="button"
-            class="py-3 px-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] border border-zinc-700/80 text-zinc-100 text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-2 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-            Copiar resumo
+      <!-- Linha com 2 botões: Desfazer última e -1 Pacote -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnUndo" type="button"
+          class="py-3 px-3 rounded-xl bg-cardbg border border-cardborder hover:border-txtmuted/40 text-xs sm:text-sm font-semibold text-txtmain flex items-center justify-center gap-1.5 transition btn-press">
+          <span class="text-amber-400">↩</span>
+          <span>Desfazer última</span>
         </button>
-        <button id="btnLimpar" type="button"
-            class="py-3 px-3 rounded-2xl bg-zinc-900 hover:bg-red-950/50 active:scale-[0.98] border border-zinc-800 hover:border-red-900/60 text-red-400 text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-2 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-            Limpar
+
+        <button id="btnSubOne" type="button"
+          class="py-3 px-3 rounded-xl bg-cardbg border border-cardborder hover:border-dangeraccent/50 text-xs sm:text-sm font-semibold text-txtmain flex items-center justify-center gap-1.5 transition btn-press">
+          <span class="text-dangeraccent font-bold">−1</span>
+          <span>Pacote</span>
         </button>
-    </footer>
+      </div>
 
-    <!-- Modal: Editar Valor por Pacote -->
-    <div id="modalValor" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="w-full max-w-xs bg-zinc-900 border border-zinc-700 rounded-3xl p-5 shadow-2xl">
-            <h2 class="text-base font-bold text-white mb-1">Valor por pacote</h2>
-            <p class="text-xs text-zinc-400 mb-4">Altere o valor pago por entrega entregue.</p>
-            <div class="relative mb-5">
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 font-bold">R$</span>
-                <input id="inputValorPacote" type="number" step="0.05" min="0" inputmode="decimal"
-                    class="w-full bg-zinc-950 border border-zinc-700 rounded-2xl py-3 pl-10 pr-4 text-lg font-bold text-white focus:outline-none focus:border-emerald-500">
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-                <button id="btnCancelarValor" type="button"
-                    class="py-2.5 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-sm">Cancelar</button>
-                <button id="btnSalvarValor" type="button"
-                    class="py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-sm">Salvar</button>
-            </div>
+      <!-- Cartão compacto de lançamento rápido de número inteiro -->
+      <div class="bg-cardbg border border-cardborder rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-txtmuted">
+            Lançamento rápido (número inteiro)
+          </span>
         </div>
-    </div>
+        <div class="flex items-center gap-2">
+          <input id="quickQtyInput" type="number" inputmode="numeric" min="0" step="1"
+            placeholder="Qtd. inteira (ex: 49)"
+            class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-sm font-semibold text-txtmain placeholder:text-txtmuted/60" />
 
-    <!-- Modal: Confirmação para Limpar Registros -->
-    <div id="modalConfirmarLimpar" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="w-full max-w-xs bg-zinc-900 border border-zinc-700 rounded-3xl p-5 shadow-2xl">
-            <h2 class="text-base font-bold text-white mb-1">Limpar registros?</h2>
-            <p id="textoConfirmarLimpar" class="text-xs text-zinc-400 mb-5">
-                Isso vai apagar todas as entregas salvas no histórico. Essa ação não pode ser desfeita.
-            </p>
-            <div class="grid grid-cols-2 gap-2.5">
-                <button id="btnCancelarLimpar" type="button"
-                    class="py-2.5 rounded-xl bg-zinc-800 text-zinc-300 font-semibold text-sm">Cancelar</button>
-                <button id="btnConfirmarLimpar" type="button"
-                    class="py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm">Apagar tudo</button>
-            </div>
+          <button id="btnQuickAdd" type="button"
+            class="h-10 px-3.5 rounded-xl bg-emeraldaccent/15 border border-emeraldaccent/40 hover:bg-emeraldaccent/25 text-emeraldaccent text-xs font-bold whitespace-nowrap transition btn-press">
+            + Somar
+          </button>
+
+          <button id="btnQuickSet" type="button"
+            class="h-10 px-3.5 rounded-xl bg-cardborder/70 hover:bg-cardborder text-txtmain text-xs font-bold whitespace-nowrap transition btn-press">
+            Definir
+          </button>
         </div>
+      </div>
+    </section>
+
+    <!-- 4. SEÇÃO DE PERÍODO / QUINZENA E HISTÓRICO -->
+    <section class="bg-cardbg border border-cardborder rounded-2xl overflow-hidden flex-1 flex flex-col">
+      <!-- Cabeçalho com 2 abas -->
+      <div class="p-2 border-b border-cardborder bg-[#11141a]">
+        <div class="grid grid-cols-2 gap-1.5 bg-appbg p-1 rounded-xl border border-cardborder/60">
+          <button id="tabPeriodBtn" type="button"
+            class="py-2 px-2 rounded-lg text-xs font-bold transition bg-cardbg text-txtmain shadow-sm">
+            Período / Quinzena
+          </button>
+          <button id="tabLogsBtn" type="button"
+            class="py-2 px-2 rounded-lg text-xs font-bold transition text-txtmuted hover:text-txtmain">
+            Registros do Dia <span id="dayLogsBadge" class="ml-0.5 opacity-80">(0)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ABA 1: PERÍODO / QUINZENA -->
+      <div id="tabPeriodPanel" class="p-3.5 space-y-3.5">
+        <!-- Chips de atalho rápido -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-preset="q1"
+            class="preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
+            1ª Quinzena (01–15)
+          </button>
+          <button type="button" data-preset="q2"
+            class="preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
+            2ª Quinzena (16–fim)
+          </button>
+          <button type="button" data-preset="month"
+            class="preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
+            Mês Atual
+          </button>
+          <button type="button" data-preset="all"
+            class="preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
+            Tudo
+          </button>
+        </div>
+
+        <!-- Seletores De / Até -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="filterStartDate" class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">
+              De
+            </label>
+            <input id="filterStartDate" type="date"
+              class="w-full h-9 px-2.5 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-semibold text-txtmain" />
+          </div>
+          <div>
+            <label for="filterEndDate" class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">
+              Até
+            </label>
+            <input id="filterEndDate" type="date"
+              class="w-full h-9 px-2.5 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-semibold text-txtmain" />
+          </div>
+        </div>
+
+        <!-- Painel destacado de resumo do período -->
+        <div class="rounded-xl bg-appbg border border-emeraldaccent/30 p-3.5">
+          <div class="grid grid-cols-2 gap-3 pb-2.5 border-b border-cardborder/80">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted">
+                Total no período
+              </span>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span id="periodTotalCount" class="text-2xl font-extrabold text-txtmain">0</span>
+                <span class="text-xs text-txtmuted">pacotes</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted">
+                Valor bruto
+              </span>
+              <div class="mt-1">
+                <span id="periodTotalGross" class="text-2xl font-extrabold text-emeraldaccent">R$ 0,00</span>
+              </div>
+            </div>
+          </div>
+          <div class="pt-2 flex items-center justify-between text-xs text-txtmuted">
+            <span>Dias trabalhados: <strong id="periodDaysWorked" class="text-txtmain">0</strong></span>
+            <span>Média: <strong id="periodAvgPerDay" class="text-txtmain">0,0</strong> pct/dia</span>
+          </div>
+        </div>
+
+        <!-- Lista agrupada por dia -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-txtmuted">
+              Dias no período (toque para editar)
+            </span>
+          </div>
+          <div id="periodDaysList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: REGISTROS DO DIA -->
+      <div id="tabLogsPanel" class="hidden p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-txtmuted">
+            Lançamentos de <span id="logsDateTitle" class="text-txtmain">19/12/2026</span>
+          </span>
+        </div>
+        <div id="dayLogsList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 5. RODAPÉ FIXO COM 2 BOTÕES -->
+  <footer class="fixed bottom-0 inset-x-0 bg-appbg/95 backdrop-blur-md border-t border-cardborder z-30">
+    <div class="w-full max-w-md mx-auto px-4 py-3 grid grid-cols-2 gap-3">
+      <button id="btnCopySummary" type="button"
+        class="h-11 rounded-xl bg-cardbg border border-cardborder hover:border-emeraldaccent/50 text-xs font-extrabold uppercase tracking-wider text-txtmain flex items-center justify-center gap-2 transition btn-press">
+        <svg class="w-4 h-4 text-emeraldaccent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+        </svg>
+        COPIAR RESUMO
+      </button>
+
+      <button id="btnOpenClearModal" type="button"
+        class="h-11 rounded-xl bg-cardbg border border-cardborder hover:border-dangeraccent/50 text-xs font-extrabold uppercase tracking-wider text-dangeraccent flex items-center justify-center gap-2 transition btn-press">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"></path>
+          <path d="M10 11v6M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"></path>
+        </svg>
+        LIMPAR
+      </button>
     </div>
+  </footer>
 
-    <!-- Toast de Feedback -->
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-zinc-100 text-zinc-950 text-xs font-bold shadow-xl">
-        Mensagem
+  <!-- MODAL: EDITAR VALOR POR PACOTE -->
+  <div id="priceModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-cardbg border border-cardborder rounded-2xl p-5 shadow-2xl">
+      <h2 class="text-base font-bold text-txtmain mb-1">Valor por pacote</h2>
+      <p class="text-xs text-txtmuted mb-4">Informe o valor pago por entrega (em R$).</p>
+
+      <div class="relative mb-4">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-txtmuted">R$</span>
+        <input id="priceModalInput" type="number" inputmode="decimal" step="0.01" min="0"
+          class="w-full h-11 pl-10 pr-3 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-base font-bold text-txtmain" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnCancelPrice" type="button"
+          class="h-10 rounded-xl bg-appbg border border-cardborder text-xs font-bold text-txtmuted hover:text-txtmain transition btn-press">
+          Cancelar
+        </button>
+        <button id="btnSavePrice" type="button"
+          class="h-10 rounded-xl bg-emeraldaccent text-[#062419] text-xs font-extrabold hover:bg-emerald-400 transition btn-press">
+          Salvar
+        </button>
+      </div>
     </div>
+  </div>
 
-    <script>
-        // Chaves de persistência no localStorage
-        const STORAGE_KEY_REGISTROS = 'contador_entregas_registros_v1';
-        const STORAGE_KEY_VALOR = 'contador_entregas_valor_pacote_v1';
+  <!-- MODAL: LIMPAR DADOS -->
+  <div id="clearModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-cardbg border border-cardborder rounded-2xl p-5 shadow-2xl">
+      <h2 class="text-base font-bold text-txtmain mb-1">Limpar registros</h2>
+      <p class="text-xs text-txtmuted mb-4">Escolha o que deseja zerar. Essa ação não pode ser desfeita.</p>
 
-        // Estado da aplicação
-        let registros = [];
-        let valorPorPacote = 2.30;
-        let filtroAtual = 'hoje'; // 'hoje' | 'todas'
-        let toastTimer = null;
+      <div class="space-y-2.5">
+        <button id="btnClearSelectedDay" type="button"
+          class="w-full py-3 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition btn-press">
+          Zerar apenas o dia selecionado (<span id="clearDayLabel"></span>)
+        </button>
 
-        // Utilitários de data e hora no padrão BR
-        function formatarData(dateObj) {
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const y = dateObj.getFullYear();
-            return `${d}/${m}/${y}`;
+        <button id="btnClearAllHistory" type="button"
+          class="w-full py-3 px-3 rounded-xl bg-dangeraccent/15 border border-dangeraccent/40 text-dangeraccent text-xs font-bold hover:bg-dangeraccent/25 transition btn-press">
+          Apagar todo o histórico
+        </button>
+
+        <button id="btnCancelClear" type="button"
+          class="w-full py-2.5 px-3 rounded-xl bg-appbg border border-cardborder text-txtmuted hover:text-txtmain text-xs font-bold transition btn-press">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST FLUTUANTE -->
+  <div id="toast"
+    class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastMessage"
+      class="px-4 py-2.5 rounded-full bg-emeraldaccent text-[#062419] text-xs font-extrabold shadow-lg whitespace-nowrap">
+      Resumo copiado!
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // CONSTANTES E ESTADO DA APLICAÇÃO
+      // =====================================================================
+      const STORAGE_KEY = 'contador_entregas_v2';
+      const DEFAULT_UNIT_PRICE = 2.30;
+      const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+      let state = {
+        unitPrice: DEFAULT_UNIT_PRICE,
+        days: {} // { "YYYY-MM-DD": { count: number, logs: Array } }
+      };
+
+      let selectedDate = getLocalDateKey(new Date());
+      let activeTab = 'period'; // 'period' | 'logs'
+      let activePreset = 'q2';  // 'q1' | 'q2' | 'month' | 'all' | 'custom'
+      let filterStart = '';
+      let filterEnd = '';
+      let toastTimer = null;
+
+      // =====================================================================
+      // UTILITÁRIOS DE DATA LOCAL (SEM USO DE toISOString PARA EVITAR GMT-3)
+      // =====================================================================
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function getLocalDateKey(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date();
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+
+      function parseLocalDateKey(key) {
+        if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return new Date();
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0);
+      }
+
+      function shiftDateKey(key, deltaDays) {
+        const d = parseLocalDateKey(key);
+        d.setDate(d.getDate() + deltaDays);
+        return getLocalDateKey(d);
+      }
+
+      function formatBR(key) {
+        if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return '--/--/----';
+        const [y, m, d] = key.split('-');
+        return `${d}/${m}/${y}`;
+      }
+
+      function formatWeekdayBR(key) {
+        const d = parseLocalDateKey(key);
+        return WEEKDAYS_PT[d.getDay()];
+      }
+
+      function getDateSummaryLabel(key) {
+        const today = getLocalDateKey(new Date());
+        const yesterday = shiftDateKey(today, -1);
+        if (key === today) return 'HOJE';
+        if (key === yesterday) return 'ONTEM';
+        return formatBR(key);
+      }
+
+      function getCurrentTimeStr() {
+        const now = new Date();
+        return `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+      }
+
+      function formatCurrency(value) {
+        const num = Number.isFinite(value) ? value : 0;
+        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      function triggerVibrate(ms = 22) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(ms);
+        } catch (_) {}
+      }
+
+      // =====================================================================
+      // PERSISTÊNCIA E MIGRAÇÃO AUTOMÁTICA DO LOCALSTORAGE
+      // =====================================================================
+      function extractDateKeyFromAny(item) {
+        if (!item) return null;
+
+        // Se for string direta
+        if (typeof item === 'string') {
+          return parseFlexibleDateString(item);
         }
 
-        function formatarHora(dateObj) {
-            const h = String(dateObj.getHours()).padStart(2, '0');
-            const min = String(dateObj.getMinutes()).padStart(2, '0');
-            const s = String(dateObj.getSeconds()).padStart(2, '0');
-            return `${h}:${min}:${s}`;
+        // Se for número (timestamp ms)
+        if (typeof item === 'number' && item > 1000000000000) {
+          return getLocalDateKey(new Date(item));
         }
 
-        function formatarMoeda(valor) {
-            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        // Se for objeto com campos comuns de data/timestamp
+        if (typeof item === 'object') {
+          const candidates = [
+            item.dateKey,
+            item.date,
+            item.data,
+            item.day,
+            item.dia,
+            item.timestamp,
+            item.createdAt,
+            item.time,
+            item.iso
+          ];
+          for (const val of candidates) {
+            if (!val) continue;
+            if (typeof val === 'number' && val > 1000000000000) {
+              return getLocalDateKey(new Date(val));
+            }
+            if (typeof val === 'string') {
+              const parsed = parseFlexibleDateString(val);
+              if (parsed) return parsed;
+            }
+          }
         }
+        return null;
+      }
 
-        function getDataHojeStr() {
-            return formatarData(new Date());
+      function parseFlexibleDateString(str) {
+        const s = String(str).trim();
+        // YYYY-MM-DD
+        const isoMatch = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (isoMatch) {
+          // Se tiver horário ISO com Z, converte para data local
+          if (s.includes('T')) {
+            const dt = new Date(s);
+            if (!isNaN(dt.getTime())) return getLocalDateKey(dt);
+          }
+          return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
         }
-
-        // Exibir feedback rápido (Toast)
-        function mostrarToast(texto) {
-            const toast = document.getElementById('toast');
-            toast.textContent = texto;
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2200);
+        // DD/MM/YYYY
+        const brMatch = s.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+        if (brMatch) {
+          return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
         }
+        return null;
+      }
 
-        // Carregar dados do localStorage
-        function carregarDados() {
+      function migrateFromLegacyStorage() {
+        const migratedDays = {};
+        let foundPrice = null;
+        let migratedCountTotal = 0;
+
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (!key || key === STORAGE_KEY) continue;
+
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+
+            // Tenta identificar preço unitário salvo em chave separada
+            if (/price|valor|taxa|rate/i.test(key)) {
+              const parsedNum = parseFloat(raw.replace(',', '.'));
+              if (!isNaN(parsedNum) && parsedNum > 0 && parsedNum < 100) {
+                foundPrice = parsedNum;
+              }
+            }
+
+            let parsed;
             try {
-                const salvoRegistros = localStorage.getItem(STORAGE_KEY_REGISTROS);
-                if (salvoRegistros) {
-                    registros = JSON.parse(salvoRegistros);
+              parsed = JSON.parse(raw);
+            } catch (_) {
+              continue;
+            }
+
+            // Caso 1: Array de entregas da versão antiga
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              let validItems = 0;
+              const tempMap = {};
+              for (const item of parsed) {
+                const dKey = extractDateKeyFromAny(item);
+                if (dKey) {
+                  validItems++;
+                  if (!tempMap[dKey]) tempMap[dKey] = [];
+                  tempMap[dKey].push(item);
                 }
-                const salvoValor = localStorage.getItem(STORAGE_KEY_VALOR);
-                if (salvoValor !== null && !isNaN(parseFloat(salvoValor))) {
-                    valorPorPacote = parseFloat(salvoValor);
+              }
+              if (validItems > 0) {
+                for (const [dKey, items] of Object.entries(tempMap)) {
+                  if (!migratedDays[dKey]) {
+                    migratedDays[dKey] = { count: 0, logs: [] };
+                  }
+                  migratedDays[dKey].count += items.length;
+                  migratedDays[dKey].logs.push({
+                    id: `mig_${dKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    type: 'bulk_add',
+                    delta: items.length,
+                    resultingCount: migratedDays[dKey].count,
+                    time: getCurrentTimeStr(),
+                    label: `Migrado (+${items.length})`
+                  });
+                  migratedCountTotal += items.length;
                 }
-            } catch (e) {
-                console.error('Erro ao carregar localStorage:', e);
-                registros = [];
+              }
             }
+
+            // Caso 2: Objeto com array interno (ex: { deliveries: [...], unitPrice: 2.3 })
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              if (typeof parsed.unitPrice === 'number' && parsed.unitPrice > 0) {
+                foundPrice = parsed.unitPrice;
+              } else if (typeof parsed.valorPacote === 'number' && parsed.valorPacote > 0) {
+                foundPrice = parsed.valorPacote;
+              }
+
+              const arrCandidates = [parsed.deliveries, parsed.entregas, parsed.history, parsed.items, parsed.registros];
+              for (const arr of arrCandidates) {
+                if (Array.isArray(arr) && arr.length > 0) {
+                  const tempMap = {};
+                  for (const item of arr) {
+                    const dKey = extractDateKeyFromAny(item);
+                    if (dKey) {
+                      if (!tempMap[dKey]) tempMap[dKey] = 0;
+                      tempMap[dKey]++;
+                    }
+                  }
+                  for (const [dKey, qty] of Object.entries(tempMap)) {
+                    if (!migratedDays[dKey]) {
+                      migratedDays[dKey] = { count: 0, logs: [] };
+                    }
+                    migratedDays[dKey].count += qty;
+                    migratedDays[dKey].logs.push({
+                      id: `mig_${dKey}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                      type: 'bulk_add',
+                      delta: qty,
+                      resultingCount: migratedDays[dKey].count,
+                      time: getCurrentTimeStr(),
+                      label: `Migrado (+${qty})`
+                    });
+                    migratedCountTotal += qty;
+                  }
+                }
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Erro na migração automática:', err);
         }
 
-        // Salvar dados no localStorage
-        function salvarDados() {
-            try {
-                localStorage.setItem(STORAGE_KEY_REGISTROS, JSON.stringify(registros));
-                localStorage.setItem(STORAGE_KEY_VALOR, String(valorPorPacote));
-            } catch (e) {
-                console.error('Erro ao salvar localStorage:', e);
-            }
-        }
+        return {
+          unitPrice: foundPrice || DEFAULT_UNIT_PRICE,
+          days: migratedDays,
+          migratedCountTotal
+        };
+      }
 
-        // Atualizar toda a interface
-        function renderizar() {
-            const hojeStr = getDataHojeStr();
-            document.getElementById('dataHojeBadge').textContent = hojeStr;
-            document.getElementById('valorUnitarioLabel').textContent = formatarMoeda(valorPorPacote);
-
-            // Registros apenas de hoje para o painel principal
-            const registrosHoje = registros.filter(r => r.data === hojeStr);
-            const totalHoje = registrosHoje.length;
-            const ganhoHoje = totalHoje * valorPorPacote;
-
-            document.getElementById('totalHoje').textContent = totalHoje;
-            document.getElementById('ganhoHoje').textContent = formatarMoeda(ganhoHoje);
-
-            // Botão desfazer
-            document.getElementById('btnDesfazer').disabled = registros.length === 0;
-
-            // Atualizar visual dos filtros
-            const btnHoje = document.getElementById('filtroHoje');
-            const btnTodas = document.getElementById('filtroTodas');
-            if (filtroAtual === 'hoje') {
-                btnHoje.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg bg-zinc-800 text-white transition';
-                btnTodas.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 transition';
-            } else {
-                btnHoje.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 transition';
-                btnTodas.className = 'px-2.5 py-1 text-xs font-semibold rounded-lg bg-zinc-800 text-white transition';
-            }
-
-            // Lista filtrada (mais recente primeiro)
-            const filtrados = (filtroAtual === 'hoje' ? registrosHoje : registros);
-            document.getElementById('contadorFiltro').textContent = filtrados.length;
-
-            const listaEl = document.getElementById('listaHistorico');
-            listaEl.innerHTML = '';
-
-            if (filtrados.length === 0) {
-                listaEl.innerHTML = `
-                    <div class="px-4 py-10 text-center text-zinc-500 text-xs">
-                        Nenhuma entrega registrada ${filtroAtual === 'hoje' ? 'hoje' : 'ainda'}.<br>
-                        Toque em <strong class="text-emerald-500">+1 Entrega</strong> para começar.
-                    </div>
-                `;
-                return;
-            }
-
-            // Numeração sequencial por data para facilitar conferência
-            const contadorPorData = {};
-            const numerados = registros.map(item => {
-                contadorPorData[item.data] = (contadorPorData[item.data] || 0) + 1;
-                return { ...item, numDia: contadorPorData[item.data] };
-            });
-
-            const listaExibir = numerados
-                .filter(item => filtroAtual === 'todas' || item.data === hojeStr)
-                .reverse();
-
-            listaExibir.forEach((item, index) => {
-                const row = document.createElement('div');
-                row.className = `flex items-center justify-between px-3.5 py-2.5 hover:bg-zinc-800/40 transition ${index === 0 ? 'animate-item' : ''}`;
-                row.innerHTML = `
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="shrink-0 text-xs font-black px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
-                            #${item.numDia}
-                        </span>
-                        <span class="text-xs font-medium text-zinc-200 truncate">
-                            ${item.data} às <strong class="text-white font-bold">${item.hora}</strong>
-                        </span>
-                    </div>
-                    <button type="button" data-id="${item.id}" title="Excluir entrega"
-                        class="btn-excluir-item shrink-0 p-1.5 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-950/40 transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                    </button>
-                `;
-                listaEl.appendChild(row);
-            });
-
-            // Eventos de exclusão individual
-            document.querySelectorAll('.btn-excluir-item').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const id = btn.getAttribute('data-id');
-                    excluirItem(id);
-                });
-            });
-        }
-
-        // Registrar +1 entrega
-        function adicionarEntrega() {
-            const agora = new Date();
-            const novo = {
-                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                data: formatarData(agora),
-                hora: formatarHora(agora),
-                timestamp: agora.getTime()
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            state = {
+              unitPrice: typeof parsed.unitPrice === 'number' && parsed.unitPrice >= 0 ? parsed.unitPrice : DEFAULT_UNIT_PRICE,
+              days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {}
             };
-            registros.push(novo);
-            salvarDados();
-            renderizar();
+            return;
+          }
 
-            // Vibração curta se o navegador/aparelho suportar
-            if (navigator.vibrate) {
-                try { navigator.vibrate(35); } catch (_) {}
-            }
+          // Primeira inicialização: tenta migrar dados antigos sem apagar chaves antigas
+          const migrated = migrateFromLegacyStorage();
+          state = {
+            unitPrice: migrated.unitPrice,
+            days: migrated.days
+          };
+          saveState();
+          if (migrated.migratedCountTotal > 0) {
+            setTimeout(() => showToast(`${migrated.migratedCountTotal} entregas migradas!`), 400);
+          }
+        } catch (err) {
+          console.error('Erro ao carregar dados:', err);
+          state = { unitPrice: DEFAULT_UNIT_PRICE, days: {} };
         }
+      }
 
-        // Desfazer a última entrega registrada
-        function desfazerUltima() {
-            if (registros.length === 0) return;
-            registros.pop();
-            salvarDados();
-            renderizar();
-            mostrarToast('Última entrega removida');
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Erro ao salvar no localStorage:', err);
         }
+      }
 
-        // Excluir item específico
-        function excluirItem(id) {
-            registros = registros.filter(r => r.id !== id);
-            salvarDados();
-            renderizar();
-            mostrarToast('Registro excluído');
+      function ensureDayEntry(dateKey) {
+        if (!state.days[dateKey]) {
+          state.days[dateKey] = { count: 0, logs: [] };
         }
-
-        // Copiar resumo de hoje (compatível com iFrames)
-        function copiarResumo() {
-            const hojeStr = getDataHojeStr();
-            const regsHoje = registros.filter(r => r.data === hojeStr);
-            const total = regsHoje.length;
-
-            if (total === 0) {
-                mostrarToast('Sem entregas hoje para copiar');
-                return;
-            }
-
-            const primeira = regsHoje[0].hora;
-            const ultima = regsHoje[regsHoje.length - 1].hora;
-            const bruto = formatarMoeda(total * valorPorPacote);
-            const unitario = formatarMoeda(valorPorPacote);
-
-            const texto = [
-                `Resumo de Entregas - ${hojeStr}`,
-                `Total: ${total} pacote(s)`,
-                `Valor unitário: ${unitario}`,
-                `Ganho bruto estimado: ${bruto}`,
-                `Primeira entrega: ${primeira}`,
-                `Última entrega: ${ultima}`
-            ].join('\n');
-
-            // Fallback seguro com execCommand('copy')
-            const textArea = document.createElement('textarea');
-            textArea.value = texto;
-            textArea.style.position = 'fixed';
-            textArea.style.left = '-9999px';
-            document.body.appendChild(textArea);
-            textArea.select();
-            try {
-                document.execCommand('copy');
-                mostrarToast('Resumo copiado!');
-            } catch (e) {
-                mostrarToast('Não foi possível copiar');
-            }
-            document.body.removeChild(textArea);
+        if (!Array.isArray(state.days[dateKey].logs)) {
+          state.days[dateKey].logs = [];
         }
+        if (typeof state.days[dateKey].count !== 'number' || state.days[dateKey].count < 0) {
+          state.days[dateKey].count = 0;
+        }
+        return state.days[dateKey];
+      }
 
-        // Inicialização e listeners
-        window.addEventListener('DOMContentLoaded', () => {
-            carregarDados();
-            renderizar();
+      // =====================================================================
+      // AÇÕES DE CONTAGEM (SEMPRE NA DATA SELECIONADA)
+      // =====================================================================
+      function addDeliveries(amount, isQuickBulk = false) {
+        const qty = parseInt(amount, 10);
+        if (isNaN(qty) || qty <= 0) return;
 
-            document.getElementById('btnMaisUm').addEventListener('click', adicionarEntrega);
-            document.getElementById('btnDesfazer').addEventListener('click', desfazerUltima);
-
-            document.getElementById('filtroHoje').addEventListener('click', () => {
-                filtroAtual = 'hoje';
-                renderizar();
-            });
-            document.getElementById('filtroTodas').addEventListener('click', () => {
-                filtroAtual = 'todas';
-                renderizar();
-            });
-
-            document.getElementById('btnCopiarResumo').addEventListener('click', copiarResumo);
-
-            // Modal editar valor
-            const modalValor = document.getElementById('modalValor');
-            const inputValor = document.getElementById('inputValorPacote');
-            document.getElementById('btnEditarValor').addEventListener('click', () => {
-                inputValor.value = valorPorPacote.toFixed(2);
-                modalValor.classList.remove('hidden');
-                modalValor.classList.add('flex');
-                setTimeout(() => inputValor.focus(), 80);
-            });
-            document.getElementById('btnCancelarValor').addEventListener('click', () => {
-                modalValor.classList.add('hidden');
-                modalValor.classList.remove('flex');
-            });
-            document.getElementById('btnSalvarValor').addEventListener('click', () => {
-                const parsed = parseFloat(String(inputValor.value).replace(',', '.'));
-                if (!isNaN(parsed) && parsed >= 0) {
-                    valorPorPacote = parsed;
-                    salvarDados();
-                    renderizar();
-                    mostrarToast(`Valor atualizado para ${formatarMoeda(valorPorPacote)}`);
-                }
-                modalValor.classList.add('hidden');
-                modalValor.classList.remove('flex');
-            });
-
-            // Modal confirmar limpar
-            const modalLimpar = document.getElementById('modalConfirmarLimpar');
-            document.getElementById('btnLimpar').addEventListener('click', () => {
-                if (registros.length === 0) {
-                    mostrarToast('Não há registros para limpar');
-                    return;
-                }
-                modalLimpar.classList.remove('hidden');
-                modalLimpar.classList.add('flex');
-            });
-            document.getElementById('btnCancelarLimpar').addEventListener('click', () => {
-                modalLimpar.classList.add('hidden');
-                modalLimpar.classList.remove('flex');
-            });
-            document.getElementById('btnConfirmarLimpar').addEventListener('click', () => {
-                registros = [];
-                salvarDados();
-                renderizar();
-                modalLimpar.classList.add('hidden');
-                modalLimpar.classList.remove('flex');
-                mostrarToast('Todos os registros foram apagados');
-            });
+        const day = ensureDayEntry(selectedDate);
+        day.count += qty;
+        day.logs.push({
+          id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          type: isQuickBulk ? 'bulk_add' : 'add',
+          delta: qty,
+          resultingCount: day.count,
+          time: getCurrentTimeStr(),
+          label: isQuickBulk ? `Lançamento +${qty}` : '+1'
         });
-    </script>
+
+        saveState();
+        triggerVibrate(isQuickBulk ? 35 : 20);
+        renderAll();
+      }
+
+      function subtractOne() {
+        const day = ensureDayEntry(selectedDate);
+        if (day.count <= 0) {
+          showToast('Contagem já está zerada');
+          return;
+        }
+        day.count = Math.max(0, day.count - 1);
+        day.logs.push({
+          id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          type: 'sub',
+          delta: -1,
+          resultingCount: day.count,
+          time: getCurrentTimeStr(),
+          label: 'Ajuste −1'
+        });
+        saveState();
+        triggerVibrate(15);
+        renderAll();
+      }
+
+      function undoLast() {
+        const day = ensureDayEntry(selectedDate);
+        if (day.logs.length > 0) {
+          const last = day.logs.pop();
+          if (last.type === 'set' && typeof last.prevCount === 'number') {
+            day.count = Math.max(0, last.prevCount);
+          } else if (typeof last.delta === 'number') {
+            day.count = Math.max(0, day.count - last.delta);
+          } else {
+            day.count = Math.max(0, day.count - 1);
+          }
+          saveState();
+          triggerVibrate(15);
+          renderAll();
+          showToast('Último lançamento desfeito');
+          return;
+        }
+
+        // Se houver saldo sem log individual, subtrai 1
+        if (day.count > 0) {
+          day.count = Math.max(0, day.count - 1);
+          saveState();
+          triggerVibrate(15);
+          renderAll();
+          showToast('Removido 1 pacote');
+        } else {
+          showToast('Nada para desfazer neste dia');
+        }
+      }
+
+      function setExactCount(targetValue) {
+        const val = parseInt(targetValue, 10);
+        if (isNaN(val) || val < 0) return;
+
+        const day = ensureDayEntry(selectedDate);
+        const prev = day.count;
+        if (val === prev) {
+          showToast(`O dia já está com ${val} pacotes`);
+          return;
+        }
+
+        day.count = val;
+        day.logs.push({
+          id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          type: 'set',
+          delta: val - prev,
+          prevCount: prev,
+          resultingCount: val,
+          time: getCurrentTimeStr(),
+          label: `Definido para ${val}`
+        });
+
+        saveState();
+        triggerVibrate(30);
+        renderAll();
+        showToast(`Total definido para ${val}`);
+      }
+
+      function deleteSpecificLog(logId) {
+        const day = ensureDayEntry(selectedDate);
+        const idx = day.logs.findIndex(l => l.id === logId);
+        if (idx === -1) return;
+
+        const [removed] = day.logs.splice(idx, 1);
+        if (removed.type === 'set' && typeof removed.prevCount === 'number') {
+          day.count = Math.max(0, removed.prevCount);
+        } else if (typeof removed.delta === 'number') {
+          day.count = Math.max(0, day.count - removed.delta);
+        }
+
+        saveState();
+        renderAll();
+        showToast('Registro removido');
+      }
+
+      // =====================================================================
+      // FILTRO DE PERÍODO / QUINZENA
+      // =====================================================================
+      function applyPreset(presetName) {
+        activePreset = presetName;
+        const ref = parseLocalDateKey(selectedDate);
+        const year = ref.getFullYear();
+        const month = ref.getMonth(); // 0-11
+        const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
+
+        if (presetName === 'q1') {
+          filterStart = `${year}-${pad2(month + 1)}-01`;
+          filterEnd = `${year}-${pad2(month + 1)}-15`;
+        } else if (presetName === 'q2') {
+          filterStart = `${year}-${pad2(month + 1)}-16`;
+          filterEnd = `${year}-${pad2(month + 1)}-${pad2(lastDayOfMonth)}`;
+        } else if (presetName === 'month') {
+          filterStart = `${year}-${pad2(month + 1)}-01`;
+          filterEnd = `${year}-${pad2(month + 1)}-${pad2(lastDayOfMonth)}`;
+        } else if (presetName === 'all') {
+          const keys = Object.keys(state.days).filter(k => (state.days[k]?.count || 0) > 0).sort();
+          if (keys.length > 0) {
+            filterStart = keys[0];
+            filterEnd = keys[keys.length - 1];
+          } else {
+            const today = getLocalDateKey(new Date());
+            filterStart = today;
+            filterEnd = today;
+          }
+        }
+
+        document.getElementById('filterStartDate').value = filterStart;
+        document.getElementById('filterEndDate').value = filterEnd;
+        renderPeriodSection();
+      }
+
+      function initDefaultPeriod() {
+        const now = new Date();
+        const dayNum = now.getDate();
+        applyPreset(dayNum <= 15 ? 'q1' : 'q2');
+      }
+
+      function getFilteredDays() {
+        const start = filterStart || '0000-01-01';
+        const end = filterEnd || '9999-12-31';
+
+        return Object.keys(state.days)
+          .filter(k => {
+            const c = state.days[k]?.count || 0;
+            return c > 0 && k >= start && k <= end;
+          })
+          .sort((a, b) => b.localeCompare(a)); // Mais recente para mais antigo
+      }
+
+      // =====================================================================
+      // RENDERIZAÇÃO DA INTERFACE
+      // =====================================================================
+      function renderAll() {
+        renderHeader();
+        renderSummaryCards();
+        renderPeriodSection();
+        renderDayLogs();
+      }
+
+      function renderHeader() {
+        document.getElementById('selectedDateDisplay').textContent = formatBR(selectedDate);
+        document.getElementById('datePickerInput').value = selectedDate;
+
+        const todayKey = getLocalDateKey(new Date());
+        const goToTodayWrap = document.getElementById('goToTodayWrap');
+        if (selectedDate !== todayKey) {
+          goToTodayWrap.classList.remove('hidden');
+        } else {
+          goToTodayWrap.classList.add('hidden');
+        }
+      }
+
+      function renderSummaryCards() {
+        const day = ensureDayEntry(selectedDate);
+        const gross = day.count * state.unitPrice;
+
+        document.getElementById('daySummaryLabel').textContent = getDateSummaryLabel(selectedDate);
+        document.getElementById('dayCountValue').textContent = day.count;
+        document.getElementById('unitPriceBadge').textContent = formatCurrency(state.unitPrice);
+        document.getElementById('dayGrossValue').textContent = formatCurrency(gross);
+        document.getElementById('dayLogsBadge').textContent = `(${day.logs.length})`;
+      }
+
+      function renderPeriodSection() {
+        // Atualiza visual dos chips
+        document.querySelectorAll('.preset-chip').forEach(btn => {
+          const isSelected = btn.dataset.preset === activePreset;
+          if (isSelected) {
+            btn.classList.remove('bg-appbg', 'text-txtmuted', 'border-cardborder');
+            btn.classList.add('bg-emeraldaccent/15', 'text-emeraldaccent', 'border-emeraldaccent/50');
+          } else {
+            btn.classList.add('bg-appbg', 'text-txtmuted', 'border-cardborder');
+            btn.classList.remove('bg-emeraldaccent/15', 'text-emeraldaccent', 'border-emeraldaccent/50');
+          }
+        });
+
+        const keys = getFilteredDays();
+        let totalCount = 0;
+        keys.forEach(k => { totalCount += (state.days[k]?.count || 0); });
+
+        const totalGross = totalCount * state.unitPrice;
+        const daysWorked = keys.length;
+        const avgPerDay = daysWorked > 0 ? (totalCount / daysWorked) : 0;
+
+        document.getElementById('periodTotalCount').textContent = totalCount;
+        document.getElementById('periodTotalGross').textContent = formatCurrency(totalGross);
+        document.getElementById('periodDaysWorked').textContent = daysWorked;
+        document.getElementById('periodAvgPerDay').textContent = avgPerDay.toFixed(1).replace('.', ',');
+
+        const listEl = document.getElementById('periodDaysList');
+        if (keys.length === 0) {
+          listEl.innerHTML = `
+            <div class="py-6 text-center text-xs text-txtmuted bg-appbg/60 rounded-xl border border-dashed border-cardborder">
+              Nenhuma entrega registrada neste período.
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = keys.map(k => {
+          const count = state.days[k].count;
+          const gross = count * state.unitPrice;
+          const isCurrent = k === selectedDate;
+          const activeBorder = isCurrent
+            ? 'border-emeraldaccent/70 bg-emeraldaccent/10'
+            : 'border-cardborder bg-appbg hover:border-txtmuted/40';
+
+          return `
+            <button type="button" data-select-day="${k}"
+              class="w-full text-left px-3 py-2.5 rounded-xl border ${activeBorder} flex items-center justify-between transition btn-press">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full ${isCurrent ? 'bg-emeraldaccent' : 'bg-cardborder'} shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-txtmain">
+                    ${formatBR(k)} <span class="text-txtmuted font-medium">• ${formatWeekdayBR(k)}</span>
+                  </div>
+                  <div class="text-[11px] text-txtmuted">
+                    ${count} ${count === 1 ? 'pacote' : 'pacotes'}
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs font-extrabold text-emeraldaccent">${formatCurrency(gross)}</div>
+                <div class="text-[10px] text-txtmuted">${isCurrent ? 'Selecionado' : 'Editar ›'}</div>
+              </div>
+            </button>`;
+        }).join('');
+
+        // Evento de toque em cada dia da lista
+        listEl.querySelectorAll('[data-select-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedDate = btn.dataset.selectDay;
+            renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Editando ${formatBR(selectedDate)}`);
+          });
+        });
+      }
+
+      function renderDayLogs() {
+        const day = ensureDayEntry(selectedDate);
+        document.getElementById('logsDateTitle').textContent = formatBR(selectedDate);
+        const listEl = document.getElementById('dayLogsList');
+
+        if (day.logs.length === 0) {
+          listEl.innerHTML = `
+            <div class="py-6 text-center text-xs text-txtmuted bg-appbg/60 rounded-xl border border-dashed border-cardborder">
+              Nenhum lançamento individual em ${formatBR(selectedDate)}.
+            </div>`;
+          return;
+        }
+
+        // Exibe do mais recente para o mais antigo
+        const reversed = [...day.logs].reverse();
+        listEl.innerHTML = reversed.map(log => {
+          const badgeColor = log.delta < 0
+            ? 'bg-dangeraccent/15 text-dangeraccent border-dangeraccent/30'
+            : 'bg-emeraldaccent/15 text-emeraldaccent border-emeraldaccent/30';
+
+          return `
+            <div class="px-3 py-2.5 rounded-xl bg-appbg border border-cardborder flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${badgeColor} shrink-0">
+                  #${log.resultingCount}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-txtmain truncate">${log.label}</div>
+                  <div class="text-[10px] text-txtmuted">às ${log.time}</div>
+                </div>
+              </div>
+              <button type="button" data-del-log="${log.id}" aria-label="Excluir registro"
+                class="w-7 h-7 rounded-lg text-txtmuted hover:text-dangeraccent hover:bg-dangeraccent/10 flex items-center justify-center transition">
+                ×
+              </button>
+            </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('[data-del-log]').forEach(btn => {
+          btn.addEventListener('click', () => deleteSpecificLog(btn.dataset.delLog));
+        });
+      }
+
+      // =====================================================================
+      // COPIAR RESUMO PARA WHATSAPP (COM document.execCommand('copy'))
+      // =====================================================================
+      function buildSummaryText() {
+        if (activeTab === 'period') {
+          const keys = getFilteredDays().reverse(); // Ordem cronológica no texto
+          let totalCount = 0;
+          const lines = keys.map(k => {
+            const c = state.days[k].count;
+            totalCount += c;
+            return `• ${formatBR(k)} (${formatWeekdayBR(k)}): ${c} pct — ${formatCurrency(c * state.unitPrice)}`;
+          });
+
+          const totalGross = totalCount * state.unitPrice;
+          const avg = keys.length > 0 ? (totalCount / keys.length).toFixed(1).replace('.', ',') : '0,0';
+
+          return [
+            `*RESUMO DE ENTREGAS*`,
+            `Período: ${formatBR(filterStart)} até ${formatBR(filterEnd)}`,
+            ``,
+            ...(lines.length ? lines : ['• Nenhuma entrega no período']),
+            ``,
+            `*Total de pacotes:* ${totalCount}`,
+            `*Dias trabalhados:* ${keys.length} (média ${avg}/dia)`,
+            `*Valor por pacote:* ${formatCurrency(state.unitPrice)}`,
+            `*TOTAL BRUTO:* ${formatCurrency(totalGross)}`
+          ].join('\n');
+        } else {
+          const day = ensureDayEntry(selectedDate);
+          const gross = day.count * state.unitPrice;
+          return [
+            `*RESUMO DO DIA — ${formatBR(selectedDate)} (${formatWeekdayBR(selectedDate)})*`,
+            `• Pacotes entregues: ${day.count}`,
+            `• Valor por pacote: ${formatCurrency(state.unitPrice)}`,
+            `• *Ganho bruto:* ${formatCurrency(gross)}`
+          ].join('\n');
+        }
+      }
+
+      function copySummaryToClipboard() {
+        const text = buildSummaryText();
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast('Resumo copiado!');
+            triggerVibrate(20);
+          } else {
+            showToast('Não foi possível copiar');
+          }
+        } catch (err) {
+          console.error('Erro ao copiar:', err);
+          showToast('Erro ao copiar resumo');
+        }
+      }
+
+      // =====================================================================
+      // TOAST E MODAIS
+      // =====================================================================
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMessage');
+        msgEl.textContent = message;
+
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      function setActiveTab(tab) {
+        activeTab = tab;
+        const periodBtn = document.getElementById('tabPeriodBtn');
+        const logsBtn = document.getElementById('tabLogsBtn');
+        const periodPanel = document.getElementById('tabPeriodPanel');
+        const logsPanel = document.getElementById('tabLogsPanel');
+
+        if (tab === 'period') {
+          periodBtn.classList.add('bg-cardbg', 'text-txtmain', 'shadow-sm');
+          periodBtn.classList.remove('text-txtmuted');
+          logsBtn.classList.remove('bg-cardbg', 'text-txtmain', 'shadow-sm');
+          logsBtn.classList.add('text-txtmuted');
+          periodPanel.classList.remove('hidden');
+          logsPanel.classList.add('hidden');
+        } else {
+          logsBtn.classList.add('bg-cardbg', 'text-txtmain', 'shadow-sm');
+          logsBtn.classList.remove('text-txtmuted');
+          periodBtn.classList.remove('bg-cardbg', 'text-txtmain', 'shadow-sm');
+          periodBtn.classList.add('text-txtmuted');
+          logsPanel.classList.remove('hidden');
+          periodPanel.classList.add('hidden');
+        }
+      }
+
+      // =====================================================================
+      // EVENT LISTENERS
+      // =====================================================================
+      function bindEvents() {
+        // Navegação de data no cabeçalho
+        document.getElementById('btnPrevDay').addEventListener('click', () => {
+          selectedDate = shiftDateKey(selectedDate, -1);
+          renderAll();
+        });
+
+        document.getElementById('btnNextDay').addEventListener('click', () => {
+          selectedDate = shiftDateKey(selectedDate, 1);
+          renderAll();
+        });
+
+        const datePickerInput = document.getElementById('datePickerInput');
+        datePickerInput.addEventListener('change', (e) => {
+          if (e.target.value) {
+            selectedDate = e.target.value;
+            renderAll();
+          }
+        });
+
+        document.getElementById('btnDatePill').addEventListener('click', () => {
+          try {
+            if (typeof datePickerInput.showPicker === 'function') {
+              datePickerInput.showPicker();
+            } else {
+              datePickerInput.focus();
+              datePickerInput.click();
+            }
+          } catch (_) {
+            datePickerInput.focus();
+          }
+        });
+
+        document.getElementById('btnGoToToday').addEventListener('click', () => {
+          selectedDate = getLocalDateKey(new Date());
+          renderAll();
+        });
+
+        // Controles principais
+        document.getElementById('btnAddOne').addEventListener('click', () => addDeliveries(1, false));
+        document.getElementById('btnSubOne').addEventListener('click', subtractOne);
+        document.getElementById('btnUndo').addEventListener('click', undoLast);
+
+        // Lançamento rápido de número inteiro
+        const quickInput = document.getElementById('quickQtyInput');
+        document.getElementById('btnQuickAdd').addEventListener('click', () => {
+          const val = parseInt(quickInput.value, 10);
+          if (isNaN(val) || val <= 0) {
+            showToast('Digite um número maior que 0');
+            quickInput.focus();
+            return;
+          }
+          addDeliveries(val, true);
+          quickInput.value = '';
+          quickInput.blur();
+          showToast(`+${val} pacotes somados!`);
+        });
+
+        document.getElementById('btnQuickSet').addEventListener('click', () => {
+          const val = parseInt(quickInput.value, 10);
+          if (isNaN(val) || val < 0) {
+            showToast('Digite um número válido (0 ou mais)');
+            quickInput.focus();
+            return;
+          }
+          setExactCount(val);
+          quickInput.value = '';
+          quickInput.blur();
+        });
+
+        // Abas
+        document.getElementById('tabPeriodBtn').addEventListener('click', () => setActiveTab('period'));
+        document.getElementById('tabLogsBtn').addEventListener('click', () => setActiveTab('logs'));
+
+        // Presets e filtros de período
+        document.querySelectorAll('.preset-chip').forEach(btn => {
+          btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+        });
+
+        document.getElementById('filterStartDate').addEventListener('change', (e) => {
+          filterStart = e.target.value;
+          activePreset = 'custom';
+          renderPeriodSection();
+        });
+
+        document.getElementById('filterEndDate').addEventListener('change', (e) => {
+          filterEnd = e.target.value;
+          activePreset = 'custom';
+          renderPeriodSection();
+        });
+
+        // Modal de preço unitário
+        const priceModal = document.getElementById('priceModal');
+        const priceInput = document.getElementById('priceModalInput');
+
+        document.getElementById('btnEditPrice').addEventListener('click', () => {
+          priceInput.value = state.unitPrice.toFixed(2);
+          priceModal.classList.remove('hidden');
+          setTimeout(() => priceInput.focus(), 50);
+        });
+
+        document.getElementById('btnCancelPrice').addEventListener('click', () => {
+          priceModal.classList.add('hidden');
+        });
+
+        document.getElementById('btnSavePrice').addEventListener('click', () => {
+          const val = parseFloat(String(priceInput.value).replace(',', '.'));
+          if (isNaN(val) || val < 0) {
+            showToast('Informe um valor válido');
+            return;
+          }
+          state.unitPrice = Math.round(val * 100) / 100;
+          saveState();
+          priceModal.classList.add('hidden');
+          renderAll();
+          showToast(`Valor atualizado: ${formatCurrency(state.unitPrice)}`);
+        });
+
+        // Rodapé: Copiar e Limpar
+        document.getElementById('btnCopySummary').addEventListener('click', copySummaryToClipboard);
+
+        const clearModal = document.getElementById('clearModal');
+        document.getElementById('btnOpenClearModal').addEventListener('click', () => {
+          document.getElementById('clearDayLabel').textContent = formatBR(selectedDate);
+          clearModal.classList.remove('hidden');
+        });
+
+        document.getElementById('btnCancelClear').addEventListener('click', () => {
+          clearModal.classList.add('hidden');
+        });
+
+        document.getElementById('btnClearSelectedDay').addEventListener('click', () => {
+          delete state.days[selectedDate];
+          saveState();
+          clearModal.classList.add('hidden');
+          renderAll();
+          showToast(`Dia ${formatBR(selectedDate)} zerado`);
+        });
+
+        document.getElementById('btnClearAllHistory').addEventListener('click', () => {
+          state.days = {};
+          saveState();
+          clearModal.classList.add('hidden');
+          renderAll();
+          showToast('Todo o histórico foi apagado');
+        });
+
+        // Fecha modais ao clicar fora do cartão
+        [priceModal, clearModal].forEach(modal => {
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.add('hidden');
+          });
+        });
+      }
+
+      // =====================================================================
+      // INICIALIZAÇÃO
+      // =====================================================================
+      loadState();
+      bindEvents();
+      initDefaultPeriod();
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
