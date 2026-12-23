@@ -1,2044 +1,2770 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Contador de Entregas &amp; Lucro Real</title>
-
-  <!-- Meta tags PWA para uso fluido no celular -->
-  <meta name="theme-color" content="#0b0d0e" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="mobile-web-app-capable" content="yes" />
-
-  <!-- Favicon SVG inline -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0d0e'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='%2310b981'/%3E%3Cpath d='M32 18v28M18 32h28' stroke='%230b0d0e' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
-
-  <!-- Fonte Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            appbg: '#0b0d0e',
-            cardbg: '#14181b',
-            cardborder: '#23292e',
-            txtmain: '#f3f4f6',
-            txtmuted: '#8b949e',
-            emeraldaccent: '#10b981',
-            dangeraccent: '#ef4444',
-          }
-        }
-      }
-    };
-  </script>
-
+  <meta name="theme-color" content="#090d11" />
+  <title>Contador de Entregas & Lucro Real</title>
   <style>
     :root {
-      color-scheme: dark;
+      --bg: #090d11;
+      --surface: #11161d;
+      --surface-2: #161d26;
+      --input-bg: #0b1016;
+      --border: #1e2733;
+      --border-soft: #19212c;
+      --text: #f1f5f9;
+      --text-muted: #8b9ab0;
+      --text-dim: #64748b;
+      --green: #12c780;
+      --green-bright: #14d489;
+      --green-dark: #07291c;
+      --green-border: #165e41;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --red: #ef4444;
+      --red-soft: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.10);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      background-color: #0b0d0e;
-      color: #f3f4f6;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh;
     }
 
-    input[type="date"] {
+    body {
+      padding-bottom: 84px;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .app-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+    }
+
+    /* ===== TOP HEADER ===== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 17, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 10px 14px 8px;
+      margin: -12px -14px 12px;
+      border-bottom: 1px solid rgba(30, 39, 51, 0.55);
+    }
+
+    .header-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(18, 199, 128, 0.65);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+      flex-shrink: 0;
+    }
+
+    .icon-circle-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .icon-circle-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Lock button right next to date arrow */
+    .lock-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .lock-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .lock-btn.is-locked {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .date-pill-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .date-pill-wrap .cal-icon {
+      color: var(--green);
+      display: inline-flex;
+    }
+
+    .date-pill-wrap .chev-icon {
+      color: var(--text-muted);
+      display: inline-flex;
+    }
+
+    .date-pill-wrap input[type="date"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .header-row-2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      min-height: 0;
+    }
+
+    .header-row-2:empty {
+      display: none;
+    }
+
+    .lock-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .today-pill {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(18, 199, 128, 0.12);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* ===== LOCK BANNER ===== */
+    .lock-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #fde68a;
+      font-size: 12.5px;
+    }
+
+    .lock-banner.visible {
+      display: flex;
+    }
+
+    .lock-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lock-banner-left svg {
+      width: 16px;
+      height: 16px;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .lock-banner-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* ===== CARDS & GRID ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 98px;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .label-muted {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-big {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .stat-num {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-unit {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-money {
+      font-size: 27px;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1.05;
+      margin-top: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .rate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(18, 199, 128, 0.14);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rate-pill.locked-control {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ===== HERO +1 BUTTON ===== */
+    .hero-btn {
+      width: 100%;
+      margin: 12px 0 10px;
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #16d68a 0%, #10b975 100%);
+      color: #042116;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 10px 26px rgba(18, 199, 128, 0.26);
+      transition: transform 0.08s ease, opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .hero-btn .plus {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-btn .sub {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .hero-btn.is-locked {
+      background: #17202b;
+      color: var(--text-muted);
+      border: 1px dashed var(--amber-border);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .hero-btn.is-locked .plus {
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--amber);
+    }
+
+    .hero-btn.is-locked .sub {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .action-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .action-btn.locked-control,
+    .quick-btn.locked-control,
+    .util-btn.locked-control {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .undo-arrow {
+      color: var(--amber);
+      font-weight: 900;
+    }
+
+    .minus-txt {
+      color: var(--red-soft);
+      font-weight: 800;
+    }
+
+    /* ===== QUICK ADD ===== */
+    .quick-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .text-input {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .text-input:focus {
+      border-color: var(--green);
+    }
+
+    .text-input:disabled {
+      opacity: 0.55;
+      background: #0d1218;
+      border-color: rgba(245, 158, 11, 0.25);
+      cursor: not-allowed;
+      color: #cbd5e1;
+    }
+
+    .quick-btn {
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .quick-btn-green {
+      background: rgba(18, 199, 128, 0.13);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+
+    .quick-btn-neutral {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* ===== SEGMENTED SUBTABS ===== */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* ===== PERIOD PILLS & RANGE ===== */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .preset-pill {
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .preset-pill.active {
+      background: rgba(18, 199, 128, 0.15);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .range-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .date-field {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 10px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
       color-scheme: dark;
     }
 
-    /* Remove setas padrão de inputs numéricos */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
+    .period-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 12px 0 14px;
     }
 
-    .btn-press:active {
-      transform: scale(0.975);
+    .period-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .period-total-num {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.05;
+      margin-top: 4px;
     }
-    ::-webkit-scrollbar-track {
-      background: #0b0d0e;
+
+    .period-total-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1.05;
+      margin-top: 4px;
+      text-align: right;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #23292e;
-      border-radius: 9999px;
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .period-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .period-foot strong {
+      color: var(--text);
+    }
+
+    /* ===== DAYS LIST ===== */
+    .days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .day-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .day-item.selected {
+      background: rgba(18, 199, 128, 0.10);
+      border-color: var(--green-border);
+    }
+
+    .day-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .day-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2c3645;
+      flex-shrink: 0;
+    }
+
+    .day-item.selected .day-dot {
+      background: var(--green);
+    }
+
+    .day-date-line {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .day-right {
+      text-align: right;
+    }
+
+    .day-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .day-action-txt {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mini-lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* ===== LOGS LIST ===== */
+    .log-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 7px;
+    }
+
+    .log-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .log-time {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .log-del-btn {
+      padding: 5px 8px;
+      border-radius: 7px;
+      color: var(--red-soft);
+      background: var(--red-bg);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .log-del-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* ===== UTILITY ROW ===== */
+    .util-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .util-btn-danger {
+      color: var(--red-soft);
+    }
+
+    /* ===== LUCRO TAB ===== */
+    .lucro-top-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cfg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .save-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .save-badge.locked {
+      color: var(--amber);
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .time-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 6px;
+    }
+
+    .time-box.locked-box {
+      opacity: 0.6;
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .time-box input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 0;
+      color: var(--text);
+    }
+
+    .time-box span {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .summary-row-title {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .summary-row-val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .summary-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      margin-bottom: 12px;
+    }
+
+    .cost-total-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--amber);
+    }
+
+    .profit-hero {
+      margin: 14px 0 10px;
+      padding: 16px 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(18, 199, 128, 0.12) 0%, rgba(18, 199, 128, 0.05) 100%);
+      border: 1px solid var(--green-border);
+      text-align: center;
+    }
+
+    .profit-hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .profit-hero-val {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--green);
+      line-height: 1.1;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .profit-hero-val.negative {
+      color: var(--red-soft);
+    }
+
+    .kpi-box {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .kpi-val.green {
+      color: var(--green);
+    }
+
+    .copy-day-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      background: rgba(18, 199, 128, 0.14);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(9, 13, 17, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .nav-btn.active {
+      background: rgba(18, 199, 128, 0.14);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 14px;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #042116;
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #1f1402;
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #fff;
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: #1b2430;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 120;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-note {
+      text-align: center;
+      color: var(--text-dim);
+      padding: 18px 8px;
+      font-size: 13px;
+    }
+
+    .backup-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .small-btn {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
     }
   </style>
 </head>
-<body class="bg-appbg text-txtmain min-h-screen flex flex-col antialiased selection:bg-emeraldaccent/30">
-
-  <!-- Container principal mobile-first com padding inferior seguro para a barra fixa -->
-  <div class="w-full max-w-md mx-auto flex-1 flex flex-col px-4 pt-4 pb-28">
-
-    <!-- =================================================================== -->
-    <!-- CABEÇALHO COMPARTILHADO (SINCRONIZADO ENTRE AS DUAS TELAS)          -->
-    <!-- =================================================================== -->
-    <header class="mb-4">
-      <div class="flex items-center justify-between gap-2">
-        <!-- Bolinha verde + Título dinâmico -->
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2.5 h-2.5 rounded-full bg-emeraldaccent shadow-[0_0_8px_rgba(16,185,129,0.75)] shrink-0"></span>
-          <h1 id="headerTitle" class="text-xs sm:text-sm font-extrabold tracking-wider uppercase text-txtmain truncate">
-            CONTADOR DE ENTREGAS
-          </h1>
+<body>
+  <div class="app-wrap">
+    <!-- SHARED STICKY HEADER -->
+    <header class="top-header">
+      <div class="header-row-1">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title" id="headerTitle">CONTADOR DE ENTREGAS</span>
         </div>
 
-        <!-- Seletor de data interativo (< DD/MM/AAAA >) -->
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="btnPrevDay" type="button" aria-label="Dia anterior"
-            class="w-8 h-8 rounded-full bg-cardbg border border-cardborder text-txtmuted hover:text-txtmain hover:border-txtmuted/50 flex items-center justify-center transition btn-press">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+        <div class="date-controls">
+          <button class="icon-circle-btn" id="btnPrevDay" title="Dia anterior" aria-label="Dia anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
 
-          <div class="relative">
-            <button id="btnDatePill" type="button"
-              class="h-8 px-2.5 rounded-full bg-cardbg border border-cardborder hover:border-emeraldaccent/60 text-xs font-semibold text-txtmain flex items-center gap-1.5 transition btn-press">
-              <svg class="w-3.5 h-3.5 text-emeraldaccent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              <span id="selectedDateDisplay">--/--/----</span>
-              <svg class="w-3 h-3 text-txtmuted shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            <input id="datePickerInput" type="date" aria-label="Selecionar data"
-              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-          </div>
+          <label class="date-pill-wrap" title="Escolher data">
+            <span class="cal-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <span id="dateDisplay">--/--/----</span>
+            <span class="chev-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </span>
+            <input type="date" id="datePicker" />
+          </label>
 
-          <button id="btnNextDay" type="button" aria-label="Próximo dia"
-            class="w-8 h-8 rounded-full bg-cardbg border border-cardborder text-txtmuted hover:text-txtmain hover:border-txtmuted/50 flex items-center justify-center transition btn-press">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
+          <button class="icon-circle-btn" id="btnNextDay" title="Próximo dia" aria-label="Próximo dia">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+
+          <!-- BOTÃO DE CADEADO AO LADO DA SETINHA DA DATA -->
+          <button class="lock-btn" id="btnToggleLock" title="Bloquear / Desbloquear este dia" aria-label="Bloquear dia">
+            <!-- SVG swapped dynamically -->
           </button>
         </div>
       </div>
 
-      <!-- Atalho para voltar para hoje quando outra data estiver selecionada -->
-      <div id="goToTodayWrap" class="hidden mt-2 flex justify-end">
-        <button id="btnGoToToday" type="button"
-          class="text-xs font-semibold text-emeraldaccent bg-emeraldaccent/10 border border-emeraldaccent/30 hover:bg-emeraldaccent/20 px-3 py-1 rounded-full flex items-center gap-1.5 transition btn-press">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-          </svg>
-          Ir para hoje
-        </button>
-      </div>
+      <div class="header-row-2" id="headerRow2"></div>
     </header>
 
-    <!-- =================================================================== -->
-    <!-- TELA 1: CONTADOR DE ENTREGAS                                        -->
-    <!-- =================================================================== -->
-    <main id="screenCounter" class="flex-1 flex flex-col">
-      <!-- Cards de Resumo da Data Selecionada -->
-      <section class="grid grid-cols-2 gap-3 mb-4">
-        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 flex flex-col justify-between">
-          <span id="daySummaryLabel" class="text-[11px] font-bold uppercase tracking-wider text-txtmuted">
-            HOJE
-          </span>
-          <div class="mt-2 flex items-baseline gap-1.5">
-            <span id="dayCountValue" class="text-4xl font-extrabold text-txtmain leading-none tracking-tight">0</span>
-            <span class="text-xs font-medium text-txtmuted">pacotes</span>
+    <!-- LOCKED DAY BANNER -->
+    <div class="lock-banner" id="lockBanner">
+      <div class="lock-banner-left">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Dia travado contra cliques acidentais.</span>
+      </div>
+      <button class="lock-banner-btn" id="btnBannerUnlock">Desbloquear</button>
+    </div>
+
+    <!-- ================= TAB 1: CONTADOR ================= -->
+    <main id="tabContador" class="tab-view active">
+      <div class="grid-2">
+        <div class="stat-card">
+          <div class="label-muted" id="cardDateLabel">--/--/----</div>
+          <div class="stat-big">
+            <span class="stat-num" id="dayCountNum">0</span>
+            <span class="stat-unit">pacotes</span>
           </div>
         </div>
 
-        <div class="bg-cardbg border border-cardborder rounded-2xl p-4 flex flex-col justify-between">
-          <div class="flex items-start justify-between gap-1">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-txtmuted leading-tight">
-              GANHO<br/>BRUTO
-            </span>
-            <button id="btnEditPrice" type="button"
-              class="px-2 py-0.5 rounded-full bg-emeraldaccent/15 border border-emeraldaccent/40 text-emeraldaccent text-[11px] font-bold flex items-center gap-1 hover:bg-emeraldaccent/25 transition btn-press shrink-0">
-              <span id="unitPriceBadge">R$ 2,30</span>
+        <div class="stat-card">
+          <div class="stat-top">
+            <div class="label-muted">GANHO<br/>BRUTO</div>
+            <button class="rate-pill" id="btnEditRate" title="Alterar valor por pacote">
+              <span id="rateLabel">R$ 2,30</span>
               <span>✏️</span>
             </button>
           </div>
-          <div class="mt-2">
-            <span id="dayGrossValue" class="text-2xl sm:text-[26px] font-extrabold text-emeraldaccent leading-none tracking-tight">
-              R$ 0,00
-            </span>
-          </div>
+          <div class="stat-money" id="dayGrossVal">R$ 0,00</div>
         </div>
-      </section>
+      </div>
 
-      <!-- Controles Principais -->
-      <section class="space-y-3 mb-5">
-        <button id="btnAddOne" type="button"
-          class="w-full py-6 rounded-2xl bg-emeraldaccent hover:bg-emerald-400 text-[#052318] font-extrabold shadow-[0_8px_24px_rgba(16,185,129,0.25)] flex flex-col items-center justify-center transition btn-press select-none">
-          <span class="text-4xl leading-none tracking-tight">+1</span>
-          <span class="text-xs tracking-[0.2em] uppercase mt-1 font-extrabold">ENTREGA</span>
+      <button class="hero-btn" id="btnAddOne">
+        <span class="plus">+1</span>
+        <span class="sub">ENTREGA</span>
+      </button>
+
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <button class="action-btn" id="btnUndo">
+          <span class="undo-arrow">↩</span>
+          <span>Desfazer última</span>
         </button>
+        <button class="action-btn" id="btnMinusOne">
+          <span class="minus-txt">-1</span>
+          <span>Pacote</span>
+        </button>
+      </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="btnUndo" type="button"
-            class="py-3 px-3 rounded-xl bg-cardbg border border-cardborder hover:border-txtmuted/40 text-xs sm:text-sm font-semibold text-txtmain flex items-center justify-center gap-1.5 transition btn-press">
-            <span class="text-amber-400">↩</span>
-            <span>Desfazer última</span>
-          </button>
+      <div class="card">
+        <div class="label-muted">LANÇAMENTO RÁPIDO (NÚMERO INTEIRO)</div>
+        <div class="quick-row">
+          <input type="number" inputmode="numeric" min="0" step="1" class="text-input" id="quickQtyInput" placeholder="Qtd. inteira (ex: 49)" />
+          <button class="quick-btn quick-btn-green" id="btnQuickAdd">+ Somar</button>
+          <button class="quick-btn quick-btn-neutral" id="btnQuickSet">Definir</button>
+        </div>
+      </div>
 
-          <button id="btnSubOne" type="button"
-            class="py-3 px-3 rounded-xl bg-cardbg border border-cardborder hover:border-dangeraccent/50 text-xs sm:text-sm font-semibold text-txtmain flex items-center justify-center gap-1.5 transition btn-press">
-            <span class="text-dangeraccent font-bold">−1</span>
-            <span>Pacote</span>
-          </button>
+      <div class="card">
+        <div class="segmented">
+          <button class="seg-btn active" id="subTabPeriodoBtn">Período / Quinzena</button>
+          <button class="seg-btn" id="subTabLogsBtn">Registros do Dia (0)</button>
         </div>
 
-        <!-- Lançamento Rápido de Número Inteiro -->
-        <div class="bg-cardbg border border-cardborder rounded-2xl p-3">
-          <div class="mb-2">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-txtmuted">
-              Lançamento rápido (número inteiro)
-            </span>
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="quickQtyInput" type="number" inputmode="numeric" min="0" step="1"
-              placeholder="Qtd. inteira (ex: 49)"
-              class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-sm font-semibold text-txtmain placeholder:text-txtmuted/60" />
-
-            <button id="btnQuickAdd" type="button"
-              class="h-10 px-3.5 rounded-xl bg-emeraldaccent/15 border border-emeraldaccent/40 hover:bg-emeraldaccent/25 text-emeraldaccent text-xs font-bold whitespace-nowrap transition btn-press">
-              + Somar
-            </button>
-
-            <button id="btnQuickSet" type="button"
-              class="h-10 px-3.5 rounded-xl bg-cardborder/80 hover:bg-cardborder text-txtmain text-xs font-bold whitespace-nowrap transition btn-press">
-              Definir
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Seção Inferior: Período / Quinzena e Registros do Dia -->
-      <section class="bg-cardbg border border-cardborder rounded-2xl overflow-hidden mb-4">
-        <div class="p-2 border-b border-cardborder bg-[#101316]">
-          <div class="grid grid-cols-2 gap-1.5 bg-appbg p-1 rounded-xl border border-cardborder/60">
-            <button id="tabPeriodBtn" type="button"
-              class="py-2 px-2 rounded-lg text-xs font-bold transition bg-cardbg text-txtmain shadow-sm">
-              Período / Quinzena
-            </button>
-            <button id="tabLogsBtn" type="button"
-              class="py-2 px-2 rounded-lg text-xs font-bold transition text-txtmuted hover:text-txtmain">
-              Registros do Dia <span id="dayLogsBadge" class="ml-0.5 opacity-80">(0)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Sub-aba 1: Período / Quinzena -->
-        <div id="tabPeriodPanel" class="p-3.5 space-y-3.5">
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" data-counter-preset="q1"
-              class="counter-preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
-              1ª Quinzena (01–15)
-            </button>
-            <button type="button" data-counter-preset="q2"
-              class="counter-preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
-              2ª Quinzena (16–fim)
-            </button>
-            <button type="button" data-counter-preset="month"
-              class="counter-preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
-              Mês Atual
-            </button>
-            <button type="button" data-counter-preset="all"
-              class="counter-preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
-              Tudo
-            </button>
+        <!-- SUB-TAB: PERÍODO -->
+        <div id="subViewPeriodo">
+          <div class="preset-row" id="contadorPresets">
+            <button class="preset-pill" data-preset="q1">1ª Quinzena (01–15)</button>
+            <button class="preset-pill" data-preset="q2">2ª Quinzena (16–fim)</button>
+            <button class="preset-pill" data-preset="month">Mês Atual</button>
+            <button class="preset-pill" data-preset="all">Tudo</button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid-2">
             <div>
-              <label for="filterStartDate" class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">De</label>
-              <input id="filterStartDate" type="date"
-                class="w-full h-9 px-2.5 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-semibold text-txtmain" />
+              <label class="range-label" for="periodFrom">DE</label>
+              <input type="date" id="periodFrom" class="date-field" />
             </div>
             <div>
-              <label for="filterEndDate" class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">Até</label>
-              <input id="filterEndDate" type="date"
-                class="w-full h-9 px-2.5 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-semibold text-txtmain" />
+              <label class="range-label" for="periodTo">ATÉ</label>
+              <input type="date" id="periodTo" class="date-field" />
             </div>
           </div>
 
-          <div class="rounded-xl bg-appbg border border-emeraldaccent/30 p-3.5">
-            <div class="grid grid-cols-2 gap-3 pb-2.5 border-b border-cardborder/80">
+          <div class="period-box">
+            <div class="period-top">
               <div>
-                <span class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted">Total no período</span>
-                <div class="mt-1 flex items-baseline gap-1">
-                  <span id="periodTotalCount" class="text-2xl font-extrabold text-txtmain">0</span>
-                  <span class="text-xs text-txtmuted">pacotes</span>
-                </div>
+                <div class="label-muted">TOTAL NO PERÍODO</div>
+                <div class="period-total-num"><span id="periodTotalPkg">0</span> <span class="stat-unit">pacotes</span></div>
               </div>
-              <div class="text-right">
-                <span class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted">Valor bruto</span>
-                <div class="mt-1">
-                  <span id="periodTotalGross" class="text-2xl font-extrabold text-emeraldaccent">R$ 0,00</span>
-                </div>
+              <div style="text-align: right;">
+                <div class="label-muted">VALOR BRUTO</div>
+                <div class="period-total-val" id="periodTotalGross">R$ 0,00</div>
               </div>
             </div>
-            <div class="pt-2 flex items-center justify-between text-xs text-txtmuted">
-              <span>Dias trabalhados: <strong id="periodDaysWorked" class="text-txtmain">0</strong></span>
-              <span>Média: <strong id="periodAvgPerDay" class="text-txtmain">0,0</strong> pct/dia</span>
+            <div class="divider"></div>
+            <div class="period-foot">
+              <span>Dias trabalhados: <strong id="periodDaysWorked">0</strong></span>
+              <span>Média: <strong id="periodAvgPkg">0,0 pct/dia</strong></span>
             </div>
           </div>
 
-          <div>
-            <div class="mb-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-txtmuted">
-                Dias no período (toque para editar)
-              </span>
-            </div>
-            <div id="periodDaysList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
-          </div>
+          <div class="label-muted">DIAS NO PERÍODO (TOQUE PARA EDITAR)</div>
+          <div class="days-list" id="contadorDaysList"></div>
         </div>
 
-        <!-- Sub-aba 2: Registros do Dia -->
-        <div id="tabLogsPanel" class="hidden p-3.5">
-          <div class="mb-2.5">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-txtmuted">
-              Lançamentos de <span id="logsDateTitle" class="text-txtmain">--/--/----</span>
-            </span>
-          </div>
-          <div id="dayLogsList" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+        <!-- SUB-TAB: REGISTROS DO DIA -->
+        <div id="subViewLogs" style="display: none;">
+          <div id="dayLogsList"></div>
         </div>
-      </section>
+      </div>
 
-      <!-- Ações da Tela Contador: Copiar Resumo e Limpar -->
-      <section class="grid grid-cols-2 gap-3 mb-2">
-        <button id="btnCopySummary" type="button"
-          class="h-11 rounded-xl bg-cardbg border border-cardborder hover:border-emeraldaccent/50 text-xs font-extrabold uppercase tracking-wider text-txtmain flex items-center justify-center gap-2 transition btn-press">
-          <svg class="w-4 h-4 text-emeraldaccent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
-          </svg>
-          COPIAR RESUMO
+      <div class="grid-2">
+        <button class="util-btn" id="btnCopySummary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>COPIAR RESUMO</span>
         </button>
-
-        <button id="btnOpenClearModal" type="button"
-          class="h-11 rounded-xl bg-cardbg border border-cardborder hover:border-dangeraccent/50 text-xs font-extrabold uppercase tracking-wider text-dangeraccent flex items-center justify-center gap-2 transition btn-press">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"></path>
-            <path d="M10 11v6M14 11v6"></path>
-            <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"></path>
-          </svg>
-          LIMPAR
+        <button class="util-btn util-btn-danger" id="btnClearDay">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          <span>LIMPAR</span>
         </button>
-      </section>
+      </div>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- TELA 2: LUCRO REAL                                                  -->
-    <!-- =================================================================== -->
-    <main id="screenProfit" class="hidden flex-1 flex flex-col space-y-4">
-
-      <!-- Faixa Compacta: Dados puxados automaticamente do Contador -->
-      <section class="bg-cardbg border border-cardborder rounded-2xl p-3.5 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-xs text-txtmuted">
-            Pacotes do dia: <strong id="profitDayPackages" class="text-txtmain font-bold">0</strong>
+    <!-- ================= TAB 2: LUCRO REAL ================= -->
+    <main id="tabLucro" class="tab-view">
+      <div class="card lucro-top-card">
+        <div>
+          <div style="font-size: 13.5px; color: var(--text-muted);">
+            Pacotes do dia: <strong style="color: var(--text);" id="lucroDayPkg">0</strong>
           </div>
-          <div class="text-sm font-extrabold text-emeraldaccent mt-0.5">
-            Ganho Bruto: <span id="profitDayGross">R$ 0,00</span>
+          <div style="font-size: 14.5px; font-weight: 800; color: var(--green); margin-top: 3px;">
+            Ganho Bruto: <span id="lucroDayGross">R$ 0,00</span>
           </div>
         </div>
-        <button id="btnOpenSettingsModal" type="button"
-          class="px-3 py-2 rounded-xl bg-appbg border border-cardborder hover:border-emeraldaccent/50 text-[11px] font-bold text-txtmain flex items-center gap-1.5 transition btn-press shrink-0">
-          <span>⚙️</span>
+        <button class="cfg-btn" id="btnOpenSettings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Configurar médias</span>
         </button>
-      </section>
+      </div>
 
-      <!-- Card de Lançamento de Custos e Tempos do Dia -->
-      <section class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider text-txtmuted">
-            Custos e Tempos — <span id="profitFormDateLabel" class="text-txtmain">HOJE</span>
-          </h2>
-          <span class="text-[10px] font-semibold text-emeraldaccent/80">Salvo auto</span>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">CUSTOS E TEMPOS — <span id="lucroDateHeading">--/--/----</span></div>
+          <span class="save-badge" id="saveStatusBadge">Salvo auto</span>
         </div>
 
-        <!-- Gasolina e KMs -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <div>
-            <label for="inputGasPrice" class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">
-              Gasolina (R$/L)
-            </label>
-            <input id="inputGasPrice" type="text" inputmode="decimal" placeholder="5,99"
-              class="w-full h-10 px-2.5 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-sm font-bold text-txtmain" />
+        <div class="grid-3" style="margin-bottom: 12px;">
+          <div class="field-group">
+            <label for="inGasPrice">GASOLINA (R$/L)</label>
+            <input type="text" inputmode="decimal" id="inGasPrice" class="text-input" placeholder="5,99" />
           </div>
-          <div>
-            <label for="inputKmCar" class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">
-              Km Carro
-            </label>
-            <input id="inputKmCar" type="text" inputmode="decimal" placeholder="0"
-              class="w-full h-10 px-2.5 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-sm font-bold text-txtmain" />
+          <div class="field-group">
+            <label for="inKmCarro">KM CARRO</label>
+            <input type="text" inputmode="decimal" id="inKmCarro" class="text-input" placeholder="0" />
           </div>
-          <div>
-            <label for="inputKmMoto" class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">
-              Km Moto
-            </label>
-            <input id="inputKmMoto" type="text" inputmode="decimal" placeholder="0"
-              class="w-full h-10 px-2.5 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-sm font-bold text-txtmain" />
+          <div class="field-group">
+            <label for="inKmMoto">KM MOTO</label>
+            <input type="text" inputmode="decimal" id="inKmMoto" class="text-input" placeholder="0" />
           </div>
         </div>
 
-        <!-- Tempos (Horas e Minutos) -->
-        <div class="grid grid-cols-3 gap-2.5 pt-1 border-t border-cardborder/60">
-          <!-- Tempo Base -->
-          <div>
-            <span class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">
-              Tempo Base
-            </span>
-            <div class="grid grid-cols-2 gap-1">
-              <div class="relative">
-                <input id="inputTimeBaseH" type="number" inputmode="numeric" min="0" max="24" placeholder="0"
-                  class="w-full h-9 pl-2 pr-4 rounded-lg bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-bold text-txtmain" />
-                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-txtmuted pointer-events-none">h</span>
-              </div>
-              <div class="relative">
-                <input id="inputTimeBaseM" type="number" inputmode="numeric" min="0" max="59" placeholder="00"
-                  class="w-full h-9 pl-2 pr-4 rounded-lg bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-bold text-txtmain" />
-                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-txtmuted pointer-events-none">m</span>
-              </div>
+        <div class="grid-3">
+          <div class="field-group">
+            <label>TEMPO BASE</label>
+            <div class="time-box" id="boxTimeBase">
+              <input type="number" inputmode="numeric" min="0" max="24" id="inBaseH" placeholder="0" />
+              <span>h</span>
+              <input type="number" inputmode="numeric" min="0" max="59" id="inBaseM" placeholder="00" />
+              <span>m</span>
             </div>
           </div>
-
-          <!-- Tempo Separação -->
-          <div>
-            <span class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">
-              Separação
-            </span>
-            <div class="grid grid-cols-2 gap-1">
-              <div class="relative">
-                <input id="inputTimeSepH" type="number" inputmode="numeric" min="0" max="24" placeholder="0"
-                  class="w-full h-9 pl-2 pr-4 rounded-lg bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-bold text-txtmain" />
-                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-txtmuted pointer-events-none">h</span>
-              </div>
-              <div class="relative">
-                <input id="inputTimeSepM" type="number" inputmode="numeric" min="0" max="59" placeholder="00"
-                  class="w-full h-9 pl-2 pr-4 rounded-lg bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-bold text-txtmain" />
-                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-txtmuted pointer-events-none">m</span>
-              </div>
+          <div class="field-group">
+            <label>SEPARAÇÃO</label>
+            <div class="time-box" id="boxTimeSep">
+              <input type="number" inputmode="numeric" min="0" max="24" id="inSepH" placeholder="0" />
+              <span>h</span>
+              <input type="number" inputmode="numeric" min="0" max="59" id="inSepM" placeholder="00" />
+              <span>m</span>
             </div>
           </div>
-
-          <!-- Tempo Entrega -->
-          <div>
-            <span class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">
-              Entrega
-            </span>
-            <div class="grid grid-cols-2 gap-1">
-              <div class="relative">
-                <input id="inputTimeDelH" type="number" inputmode="numeric" min="0" max="24" placeholder="0"
-                  class="w-full h-9 pl-2 pr-4 rounded-lg bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-bold text-txtmain" />
-                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-txtmuted pointer-events-none">h</span>
-              </div>
-              <div class="relative">
-                <input id="inputTimeDelM" type="number" inputmode="numeric" min="0" max="59" placeholder="00"
-                  class="w-full h-9 pl-2 pr-4 rounded-lg bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-bold text-txtmain" />
-                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-txtmuted pointer-events-none">m</span>
-              </div>
+          <div class="field-group">
+            <label>ENTREGA</label>
+            <div class="time-box" id="boxTimeEnt">
+              <input type="number" inputmode="numeric" min="0" max="24" id="inEntH" placeholder="0" />
+              <span>h</span>
+              <input type="number" inputmode="numeric" min="0" max="59" id="inEntM" placeholder="00" />
+              <span>m</span>
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- Card RESUMO DO DIA -->
-      <section class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-txtmuted">
-          RESUMO DO DIA
-        </h2>
+      <div class="card">
+        <div class="label-muted" style="margin-bottom: 12px;">RESUMO DO DIA</div>
 
-        <!-- 1. Gasto Total com Gasolina -->
-        <div class="pb-2.5 border-b border-cardborder/70">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs sm:text-sm font-semibold text-txtmain">Gasto Total com Gasolina:</span>
-            <span id="resDayGasCost" class="text-sm sm:text-base font-extrabold text-txtmain">R$ 0,00</span>
-          </div>
-          <p id="resDayGasSubtext" class="text-[11px] text-txtmuted mt-0.5 leading-snug">
-            Carro 9,5 km / litro • Moto 35 km / litro • Gasolina R$ 5,99 / litro
-          </p>
+        <div class="summary-row">
+          <span class="summary-row-title">Gasto Total com Gasolina:</span>
+          <span class="summary-row-val" id="resGasCost">R$ 0,00</span>
+        </div>
+        <div class="summary-sub" id="resGasSub">Carro 9,5 km / litro • Moto 35 km / litro • Gasolina R$ 5,99 / litro</div>
+
+        <div class="summary-row">
+          <span class="summary-row-title">Gasto Total com Manutenção:</span>
+          <span class="summary-row-val" id="resMaintCost">R$ 0,00</span>
+        </div>
+        <div class="summary-sub" id="resMaintSub">Considerando R$ 0,30 o km pro carro e R$ 0,14 o km pra moto</div>
+
+        <div class="divider"></div>
+
+        <div class="summary-row">
+          <span class="summary-row-title">Gasto Total Gasolina + Manutenção:</span>
+          <span class="cost-total-val" id="resTotalCost">R$ 0,00</span>
         </div>
 
-        <!-- 2. Gasto Total com Manutenção -->
-        <div class="pb-2.5 border-b border-cardborder/70">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs sm:text-sm font-semibold text-txtmain">Gasto Total com Manutenção:</span>
-            <span id="resDayMaintCost" class="text-sm sm:text-base font-extrabold text-txtmain">R$ 0,00</span>
-          </div>
-          <p id="resDayMaintSubtext" class="text-[11px] text-txtmuted mt-0.5 leading-snug">
-            Considerando R$ 0,30 o km pro carro e R$ 0,14 o km pra moto
-          </p>
+        <div class="profit-hero">
+          <div class="profit-hero-label">LUCRO LÍQUIDO REAL DO DIA</div>
+          <div class="profit-hero-val" id="resNetProfit">R$ 0,00</div>
         </div>
 
-        <!-- 3. Gasto Total Gasolina + Manutenção -->
-        <div class="pb-2.5 border-b border-cardborder/70 flex items-center justify-between gap-2">
-          <span class="text-xs sm:text-sm font-semibold text-txtmain">Gasto Total Gasolina + Manutenção:</span>
-          <span id="resDayTotalCost" class="text-sm sm:text-base font-extrabold text-amber-400">R$ 0,00</span>
-        </div>
-
-        <!-- 4. Destaque Principal: Lucro Líquido Real do Dia -->
-        <div class="rounded-xl bg-appbg border border-emeraldaccent/30 p-3.5 text-center">
-          <span class="block text-[11px] font-bold uppercase tracking-wider text-txtmuted">
-            Lucro Líquido Real do Dia
-          </span>
-          <div id="resDayNetProfit" class="text-3xl font-extrabold text-emeraldaccent mt-1 tracking-tight">
-            R$ 0,00
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div class="kpi-box">
+            <div class="kpi-label">MARGEM LÍQ.</div>
+            <div class="kpi-val" id="resMargin">0,0%</div>
           </div>
-        </div>
-
-        <!-- 5. Indicadores Inteligentes Extras -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-          <div class="bg-appbg border border-cardborder/80 rounded-xl p-2.5">
-            <span class="block text-[10px] font-semibold uppercase text-txtmuted">Margem Líq.</span>
-            <strong id="resDayMargin" class="text-xs font-extrabold text-txtmain">0,0%</strong>
+          <div class="kpi-box">
+            <div class="kpi-label">LUCRO / PCT</div>
+            <div class="kpi-val" id="resProfitPkg">R$ 0,00</div>
           </div>
-          <div class="bg-appbg border border-cardborder/80 rounded-xl p-2.5">
-            <span class="block text-[10px] font-semibold uppercase text-txtmuted">Lucro / Pct</span>
-            <strong id="resDayProfitPerPkg" class="text-xs font-extrabold text-txtmain">R$ 0,00</strong>
+          <div class="kpi-box">
+            <div class="kpi-label">GANHO / HORA</div>
+            <div class="kpi-val green" id="resProfitHour">R$ 0,00/h</div>
           </div>
-          <div class="bg-appbg border border-cardborder/80 rounded-xl p-2.5">
-            <span class="block text-[10px] font-semibold uppercase text-txtmuted">Ganho / Hora</span>
-            <strong id="resDayHourly" class="text-xs font-extrabold text-emeraldaccent">R$ 0,00/h</strong>
-          </div>
-          <div class="bg-appbg border border-cardborder/80 rounded-xl p-2.5">
-            <span class="block text-[10px] font-semibold uppercase text-txtmuted">Tempo Total</span>
-            <strong id="resDayTotalTime" class="text-xs font-extrabold text-txtmain">0h00</strong>
-          </div>
-          <div class="bg-appbg border border-cardborder/80 rounded-xl p-2.5 col-span-2 sm:col-span-2">
-            <span class="block text-[10px] font-semibold uppercase text-txtmuted">Km Total (Carro + Moto)</span>
-            <strong id="resDayTotalKm" class="text-xs font-extrabold text-txtmain">0,0 km (0 + 0)</strong>
+          <div class="kpi-box">
+            <div class="kpi-label">TEMPO TOTAL</div>
+            <div class="kpi-val" id="resTotalTime">0h00</div>
           </div>
         </div>
 
-        <!-- Botão Copiar Resumo do Dia -->
-        <button id="btnCopyDayProfit" type="button"
-          class="w-full h-11 rounded-xl bg-emeraldaccent/15 border border-emeraldaccent/40 hover:bg-emeraldaccent/25 text-emeraldaccent text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition btn-press">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
-          </svg>
-          COPIAR RESUMO DO DIA
+        <div class="kpi-box">
+          <div class="kpi-label">KM TOTAL (CARRO + MOTO)</div>
+          <div class="kpi-val" style="font-size: 14.5px;" id="resTotalKm">0,0 km (0 carro + 0 moto)</div>
+        </div>
+
+        <button class="copy-day-btn" id="btnCopyDayProfit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>COPIAR RESUMO DO DIA</span>
         </button>
-      </section>
+      </div>
 
-      <!-- Card LUCRO POR PERÍODO / QUINZENA -->
-      <section class="bg-cardbg border border-cardborder rounded-2xl p-4 space-y-3.5">
-        <h2 class="text-xs font-extrabold uppercase tracking-wider text-txtmuted">
-          LUCRO POR PERÍODO / QUINZENA
-        </h2>
+      <div class="card">
+        <div class="label-muted" style="margin-bottom: 10px;">LUCRO POR PERÍODO / QUINZENA</div>
 
-        <!-- Filtros Rápidos -->
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" data-profit-preset="q1"
-            class="profit-preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
-            1ª Quinzena (01–15)
-          </button>
-          <button type="button" data-profit-preset="q2"
-            class="profit-preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
-            2ª Quinzena (16–fim)
-          </button>
-          <button type="button" data-profit-preset="month"
-            class="profit-preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
-            Mês Atual
-          </button>
-          <button type="button" data-profit-preset="all"
-            class="profit-preset-chip px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-cardborder bg-appbg text-txtmuted hover:text-txtmain transition btn-press">
-            Tudo
-          </button>
+        <div class="preset-row" id="lucroPresets">
+          <button class="preset-pill" data-preset="q1">1ª Quinzena (01–15)</button>
+          <button class="preset-pill" data-preset="q2">2ª Quinzena (16–fim)</button>
+          <button class="preset-pill" data-preset="month">Mês Atual</button>
+          <button class="preset-pill" data-preset="all">Tudo</button>
         </div>
 
-        <!-- Seletores De / Até -->
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid-2">
           <div>
-            <label for="profitFilterStart" class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">De</label>
-            <input id="profitFilterStart" type="date"
-              class="w-full h-9 px-2.5 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-semibold text-txtmain" />
+            <label class="range-label" for="lucroPeriodFrom">DE</label>
+            <input type="date" id="lucroPeriodFrom" class="date-field" />
           </div>
           <div>
-            <label for="profitFilterEnd" class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted mb-1">Até</label>
-            <input id="profitFilterEnd" type="date"
-              class="w-full h-9 px-2.5 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-xs font-semibold text-txtmain" />
+            <label class="range-label" for="lucroPeriodTo">ATÉ</label>
+            <input type="date" id="lucroPeriodTo" class="date-field" />
           </div>
         </div>
 
-        <!-- Destaque Principal do Período -->
-        <div class="rounded-xl bg-appbg border border-emeraldaccent/30 p-3.5 space-y-2.5">
-          <div class="text-center pb-2.5 border-b border-cardborder/80">
-            <span class="block text-[10px] font-bold uppercase tracking-wider text-txtmuted">
-              Lucro Líquido Real do Período
-            </span>
-            <div id="periodProfitNet" class="text-3xl font-extrabold text-emeraldaccent mt-0.5">
-              R$ 0,00
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <span class="text-txtmuted block text-[10px] uppercase">Faturamento Bruto</span>
-              <strong id="periodProfitGross" class="text-txtmain font-bold">R$ 0,00</strong>
-            </div>
-            <div class="text-right">
-              <span class="text-txtmuted block text-[10px] uppercase">Pacotes / Dias</span>
-              <strong id="periodProfitPkgsDays" class="text-txtmain font-bold">0 pct • 0 dias</strong>
-            </div>
-            <div>
-              <span class="text-txtmuted block text-[10px] uppercase">Gasolina Total</span>
-              <strong id="periodProfitGas" class="text-txtmain font-bold">R$ 0,00</strong>
-            </div>
-            <div class="text-right">
-              <span class="text-txtmuted block text-[10px] uppercase">Manutenção Total</span>
-              <strong id="periodProfitMaint" class="text-txtmain font-bold">R$ 0,00</strong>
-            </div>
-            <div>
-              <span class="text-txtmuted block text-[10px] uppercase">Custos Combinados</span>
-              <strong id="periodProfitTotalCost" class="text-amber-400 font-bold">R$ 0,00</strong>
-            </div>
-            <div class="text-right">
-              <span class="text-txtmuted block text-[10px] uppercase">Ganho Médio / Hora</span>
-              <strong id="periodProfitHourly" class="text-emeraldaccent font-bold">R$ 0,00/h</strong>
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-cardborder/70 flex items-center justify-between text-[11px] text-txtmuted">
-            <span>Km Total: <strong id="periodProfitKm" class="text-txtmain">0,0 km</strong></span>
-            <span>Tempo Total: <strong id="periodProfitTime" class="text-txtmain">0h00</strong></span>
+        <div class="profit-hero" style="margin-top: 12px;">
+          <div class="profit-hero-label">LUCRO LÍQUIDO NO PERÍODO</div>
+          <div class="profit-hero-val" id="periodNetProfit">R$ 0,00</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
+            Bruto: <strong style="color: var(--text);" id="periodProfitGross">R$ 0,00</strong> • Custos: <strong style="color: var(--amber);" id="periodProfitCost">R$ 0,00</strong>
           </div>
         </div>
 
-        <!-- Lista Dia a Dia do Período -->
-        <div>
-          <span class="block text-[11px] font-bold uppercase tracking-wider text-txtmuted mb-2">
-            Detalhamento por dia (toque para abrir)
-          </span>
-          <div id="profitPeriodDaysList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div class="kpi-box">
+            <div class="kpi-label">MARGEM MÉDIA</div>
+            <div class="kpi-val" id="periodProfitMargin">0,0%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">GANHO / HORA MÉDIO</div>
+            <div class="kpi-val green" id="periodProfitHour">R$ 0,00/h</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">TEMPO TOTAL</div>
+            <div class="kpi-val" id="periodProfitTime">0h00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">KM TOTAL</div>
+            <div class="kpi-val" id="periodProfitKm">0,0 km</div>
+          </div>
         </div>
 
-        <!-- Botão Copiar Resumo do Período -->
-        <button id="btnCopyPeriodProfit" type="button"
-          class="w-full h-11 rounded-xl bg-cardbg border border-cardborder hover:border-emeraldaccent/50 text-txtmain text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition btn-press">
-          <svg class="w-4 h-4 text-emeraldaccent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
-          </svg>
-          COPIAR RESUMO DO PERÍODO
+        <div class="label-muted" style="margin-top: 12px;">DIAS NO PERÍODO</div>
+        <div class="days-list" id="lucroDaysList"></div>
+
+        <button class="copy-day-btn" id="btnCopyPeriodProfit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>COPIAR RESUMO DO PERÍODO</span>
         </button>
-      </section>
+      </div>
     </main>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA (2 ABAS: CONTADOR E LUCRO)           -->
-  <!-- ===================================================================== -->
-  <nav class="fixed bottom-0 inset-x-0 bg-[#0b0d0e]/95 backdrop-blur-md border-t border-cardborder z-40">
-    <div class="w-full max-w-md mx-auto grid grid-cols-2 px-3 py-2 gap-2">
-      <button id="navCounterBtn" type="button"
-        class="h-12 rounded-xl bg-emeraldaccent/15 border border-emeraldaccent/40 text-emeraldaccent flex items-center justify-center gap-2 font-extrabold text-sm transition btn-press">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-        </svg>
+  <!-- FIXED BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="navContador">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
         <span>Contador</span>
       </button>
-
-      <button id="navProfitBtn" type="button"
-        class="h-12 rounded-xl bg-cardbg border border-cardborder text-txtmuted hover:text-txtmain flex items-center justify-center gap-2 font-bold text-sm transition btn-press">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
+      <button class="nav-btn" id="navLucro">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
         <span>Lucro</span>
       </button>
     </div>
   </nav>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: EDITAR VALOR POR PACOTE                                        -->
-  <!-- ===================================================================== -->
-  <div id="priceModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-cardbg border border-cardborder rounded-2xl p-5 shadow-2xl">
-      <h2 class="text-base font-bold text-txtmain mb-1">Valor por pacote</h2>
-      <p class="text-xs text-txtmuted mb-4">Informe o valor pago por entrega (em R$).</p>
-
-      <div class="relative mb-4">
-        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-txtmuted">R$</span>
-        <input id="priceModalInput" type="text" inputmode="decimal"
-          class="w-full h-11 pl-10 pr-3 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-base font-bold text-txtmain" />
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="btnCancelPrice" type="button"
-          class="h-10 rounded-xl bg-appbg border border-cardborder text-xs font-bold text-txtmuted hover:text-txtmain transition btn-press">
-          Cancelar
-        </button>
-        <button id="btnSavePrice" type="button"
-          class="h-10 rounded-xl bg-emeraldaccent text-[#052318] text-xs font-extrabold hover:bg-emerald-400 transition btn-press">
-          Salvar
-        </button>
+  <!-- MODAL: UNLOCK CONFIRMATION -->
+  <div class="modal-backdrop" id="modalUnlock">
+    <div class="modal-box">
+      <h3 class="modal-title">🔓 Desbloquear dia?</h3>
+      <p class="modal-desc" id="modalUnlockText">O dia está protegido contra alterações acidentais. Deseja liberar para editar?</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnCancelUnlock">Cancelar</button>
+        <button class="btn-amber" id="btnConfirmUnlock">Desbloquear</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: CONFIGURAR MÉDIAS DE CONSUMO E MANUTENÇÃO                      -->
-  <!-- ===================================================================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-cardbg border border-cardborder rounded-2xl p-5 shadow-2xl space-y-3.5">
-      <div>
-        <h2 class="text-base font-bold text-txtmain">Configurar médias</h2>
-        <p class="text-xs text-txtmuted mt-0.5">Parâmetros usados no cálculo do Lucro Real.</p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label for="setCarCons" class="block text-[10px] font-bold uppercase text-txtmuted mb-1">Carro (km/L)</label>
-          <input id="setCarCons" type="text" inputmode="decimal"
-            class="w-full h-10 px-3 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-sm font-bold text-txtmain" />
-        </div>
-        <div>
-          <label for="setMotoCons" class="block text-[10px] font-bold uppercase text-txtmuted mb-1">Moto (km/L)</label>
-          <input id="setMotoCons" type="text" inputmode="decimal"
-            class="w-full h-10 px-3 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-sm font-bold text-txtmain" />
-        </div>
-        <div>
-          <label for="setCarMaint" class="block text-[10px] font-bold uppercase text-txtmuted mb-1">Manut. Carro (R$/km)</label>
-          <input id="setCarMaint" type="text" inputmode="decimal"
-            class="w-full h-10 px-3 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-sm font-bold text-txtmain" />
-        </div>
-        <div>
-          <label for="setMotoMaint" class="block text-[10px] font-bold uppercase text-txtmuted mb-1">Manut. Moto (R$/km)</label>
-          <input id="setMotoMaint" type="text" inputmode="decimal"
-            class="w-full h-10 px-3 rounded-xl bg-appbg border border-cardborder focus:border-emeraldaccent focus:outline-none text-sm font-bold text-txtmain" />
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button id="btnCancelSettings" type="button"
-          class="h-10 rounded-xl bg-appbg border border-cardborder text-xs font-bold text-txtmuted hover:text-txtmain transition btn-press">
-          Cancelar
-        </button>
-        <button id="btnSaveSettings" type="button"
-          class="h-10 rounded-xl bg-emeraldaccent text-[#052318] text-xs font-extrabold hover:bg-emerald-400 transition btn-press">
-          Salvar
-        </button>
+  <!-- MODAL: EDIT RATE -->
+  <div class="modal-backdrop" id="modalRate">
+    <div class="modal-box">
+      <h3 class="modal-title">Valor por pacote (R$)</h3>
+      <p class="modal-desc">Define o valor pago por pacote entregue (ex: 2,30).</p>
+      <input type="text" inputmode="decimal" id="inModalRate" class="text-input" placeholder="2,30" />
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnCancelRate">Cancelar</button>
+        <button class="btn-primary" id="btnSaveRate">Salvar</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL: LIMPAR DADOS                                                   -->
-  <!-- ===================================================================== -->
-  <div id="clearModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-cardbg border border-cardborder rounded-2xl p-5 shadow-2xl">
-      <h2 class="text-base font-bold text-txtmain mb-1">Limpar registros</h2>
-      <p class="text-xs text-txtmuted mb-4">Escolha o que deseja zerar. Essa ação não pode ser desfeita.</p>
+  <!-- MODAL: SETTINGS (MÉDIAS + BACKUP) -->
+  <div class="modal-backdrop" id="modalSettings">
+    <div class="modal-box">
+      <h3 class="modal-title">⚙️ Configurar médias</h3>
+      <p class="modal-desc">Dias já bloqueados com cadeado mantêm as médias congeladas do momento em que foram fechados.</p>
 
-      <div class="space-y-2.5">
-        <button id="btnClearSelectedDay" type="button"
-          class="w-full py-3 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold hover:bg-amber-500/25 transition btn-press">
-          Zerar apenas o dia selecionado (<span id="clearDayLabel"></span>)
-        </button>
+      <div class="grid-2" style="margin-bottom: 10px;">
+        <div class="field-group">
+          <label for="cfgKmlCarro">Carro (km/L)</label>
+          <input type="text" inputmode="decimal" id="cfgKmlCarro" class="text-input" />
+        </div>
+        <div class="field-group">
+          <label for="cfgKmlMoto">Moto (km/L)</label>
+          <input type="text" inputmode="decimal" id="cfgKmlMoto" class="text-input" />
+        </div>
+        <div class="field-group">
+          <label for="cfgManutCarro">Manut. Carro (R$/km)</label>
+          <input type="text" inputmode="decimal" id="cfgManutCarro" class="text-input" />
+        </div>
+        <div class="field-group">
+          <label for="cfgManutMoto">Manut. Moto (R$/km)</label>
+          <input type="text" inputmode="decimal" id="cfgManutMoto" class="text-input" />
+        </div>
+      </div>
 
-        <button id="btnClearAllHistory" type="button"
-          class="w-full py-3 px-3 rounded-xl bg-dangeraccent/15 border border-dangeraccent/40 text-dangeraccent text-xs font-bold hover:bg-dangeraccent/25 transition btn-press">
-          Apagar todo o histórico
-        </button>
+      <div class="field-group">
+        <label for="cfgDefaultGas">Gasolina padrão (R$/L)</label>
+        <input type="text" inputmode="decimal" id="cfgDefaultGas" class="text-input" />
+      </div>
 
-        <button id="btnCancelClear" type="button"
-          class="w-full py-2.5 px-3 rounded-xl bg-appbg border border-cardborder text-txtmuted hover:text-txtmain text-xs font-bold transition btn-press">
-          Cancelar
-        </button>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnCancelSettings">Cancelar</button>
+        <button class="btn-primary" id="btnSaveSettings">Salvar médias</button>
+      </div>
+
+      <div class="backup-row">
+        <button class="small-btn" id="btnExportBackup">⬇️ Exportar Backup</button>
+        <button class="small-btn" id="btnImportBackup">⬆️ Importar Backup</button>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
       </div>
     </div>
   </div>
 
-  <!-- TOAST FLUTUANTE -->
-  <div id="toast"
-    class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
-    <div id="toastMessage"
-      class="px-4 py-2.5 rounded-full bg-emeraldaccent text-[#052318] text-xs font-extrabold shadow-lg whitespace-nowrap">
-      Salvo!
+  <!-- MODAL: CLEAR DAY CONFIRM -->
+  <div class="modal-backdrop" id="modalClear">
+    <div class="modal-box">
+      <h3 class="modal-title">🗑️ Limpar registros do dia?</h3>
+      <p class="modal-desc" id="modalClearText">Isso vai zerar os pacotes e registros apenas da data selecionada.</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnCancelClear">Cancelar</button>
+        <button class="btn-danger" id="btnConfirmClear">Limpar dia</button>
+      </div>
     </div>
   </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
     (function () {
-      'use strict';
+      const STORAGE_KEY = 'lx_contador_entregas_v2';
 
-      // =====================================================================
-      // CONSTANTES E ESTADO GLOBAL
-      // =====================================================================
-      const STORAGE_KEY = 'contador_entregas_v3';
-      const PREV_V2_KEY = 'contador_entregas_v2';
-      const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const ICON_UNLOCKED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+      const ICON_LOCKED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+
+      // Dados verificados dos 3 dias (usados como seed apenas se ainda não existirem no armazenamento)
+      const VERIFIED_SEED_DAYS = {
+        '2026-12-18': {
+          count: 49,
+          rate: 2.30,
+          logs: [
+            { id: 1766090001, delta: 49, totalAfter: 49, label: 'Definido: 49 pacotes', time: '18:00' }
+          ],
+          profit: {
+            gasPrice: 5.99,
+            kmCarro: 64.3,
+            kmMoto: 0,
+            baseH: 1, baseM: 0,
+            sepH: 1, sepM: 0,
+            entH: 5, entM: 20
+          },
+          locked: false,
+          snapshot: null
+        },
+        '2026-12-20': {
+          count: 49,
+          rate: 2.30,
+          logs: [
+            { id: 1766260001, delta: 49, totalAfter: 49, label: 'Definido: 49 pacotes', time: '18:00' }
+          ],
+          profit: {
+            gasPrice: 5.99,
+            kmCarro: 14,
+            kmMoto: 15,
+            baseH: 1, baseM: 0,
+            sepH: 1, sepM: 0,
+            entH: 3, entM: 0
+          },
+          locked: false,
+          snapshot: null
+        },
+        '2026-12-21': {
+          count: 74,
+          rate: 2.30,
+          logs: [
+            { id: 1766350001, delta: 74, totalAfter: 74, label: 'Definido: 74 pacotes', time: '19:00' }
+          ],
+          profit: {
+            gasPrice: 5.99,
+            kmCarro: 18,
+            kmMoto: 53.9,
+            baseH: 1, baseM: 0,
+            sepH: 1, sepM: 0,
+            entH: 5, entM: 30
+          },
+          locked: false,
+          snapshot: null
+        }
+      };
 
       const DEFAULT_SETTINGS = {
-        carConsumption: 9.5,
-        motoConsumption: 35,
-        carMaintPerKm: 0.30,
-        motoMaintPerKm: 0.14,
-        lastGasPrice: 5.99
+        rate: 2.30,
+        kmlCarro: 9.5,
+        kmlMoto: 35,
+        manutCarro: 0.30,
+        manutMoto: 0.14,
+        defaultGas: 5.99
       };
 
-      let state = {
-        unitPrice: 2.30,
-        settings: { ...DEFAULT_SETTINGS },
-        days: {} // { "YYYY-MM-DD": { count, logs, finance: { gasPrice, kmCar, kmMoto, timeBaseH, timeBaseM, timeSepH, timeSepM, timeDelH, timeDelM } } }
-      };
-
-      let activeScreen = 'counter'; // 'counter' | 'profit'
-      let selectedDate = getLocalDateKey(new Date());
-      let activeCounterTab = 'period'; // 'period' | 'logs'
-
-      // Filtros independentes para cada tela
-      let counterPreset = 'q2';
-      let counterFilterStart = '';
-      let counterFilterEnd = '';
-
-      let profitPreset = 'q2';
-      let profitFilterStart = '';
-      let profitFilterEnd = '';
-
-      let toastTimer = null;
-
-      // =====================================================================
-      // UTILITÁRIOS DE DATA, FORMATAÇÃO E PARSING
-      // =====================================================================
-      function pad2(n) {
-        return String(n).padStart(2, '0');
+      // ===== HELPERS =====
+      function getTodayKey() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
       }
 
-      function getLocalDateKey(dateObj) {
-        const d = dateObj instanceof Date ? dateObj : new Date();
-        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-      }
-
-      function parseLocalDateKey(key) {
-        if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return new Date();
+      function parseDateKey(key) {
         const [y, m, d] = key.split('-').map(Number);
-        return new Date(y, m - 1, d, 12, 0, 0);
+        return new Date(y, m - 1, d);
       }
 
-      function shiftDateKey(key, deltaDays) {
-        const d = parseLocalDateKey(key);
-        d.setDate(d.getDate() + deltaDays);
-        return getLocalDateKey(d);
-      }
-
-      function formatBR(key) {
-        if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return '--/--/----';
+      function formatDateBR(key) {
+        if (!key || !key.includes('-')) return '--/--/----';
         const [y, m, d] = key.split('-');
         return `${d}/${m}/${y}`;
       }
 
-      function formatWeekdayBR(key) {
-        return WEEKDAYS_PT[parseLocalDateKey(key).getDay()];
+      function getWeekdayShort(key) {
+        const names = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+        return names[parseDateKey(key).getDay()];
       }
 
-      function getDateSummaryLabel(key) {
-        const today = getLocalDateKey(new Date());
-        const yesterday = shiftDateKey(today, -1);
-        if (key === today) return 'HOJE';
-        if (key === yesterday) return 'ONTEM';
-        return formatBR(key);
+      function addDays(key, delta) {
+        const dt = parseDateKey(key);
+        dt.setDate(dt.getDate() + delta);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
       }
 
-      function getCurrentTimeStr() {
-        const now = new Date();
-        return `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-      }
-
-      function formatCurrency(value) {
-        const num = Number.isFinite(value) ? value : 0;
-        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      }
-
-      function formatNumberBR(value, decimals = 1) {
-        const num = Number.isFinite(value) ? value : 0;
-        return num.toLocaleString('pt-BR', {
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals
-        });
-      }
-
-      function formatNumberCompact(value) {
-        const num = Number.isFinite(value) ? value : 0;
-        return Number.isInteger(num)
-          ? String(num)
-          : num.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-      }
-
-      function parseLocaleFloat(val) {
-        if (val === null || val === undefined) return 0;
-        const cleaned = String(val).trim().replace(',', '.');
+      function parseDecimal(val, fallback = 0) {
+        if (typeof val === 'number') return isFinite(val) ? val : fallback;
+        if (val === null || val === undefined) return fallback;
+        const cleaned = String(val).trim().replace(/\s+/g, '').replace(',', '.');
+        if (cleaned === '') return fallback;
         const num = parseFloat(cleaned);
-        return Number.isFinite(num) && num >= 0 ? num : 0;
+        return isFinite(num) ? num : fallback;
       }
 
-      function parseNonNegInt(val) {
-        const num = parseInt(String(val).trim(), 10);
-        return Number.isFinite(num) && num >= 0 ? num : 0;
+      function fmtBRL(num) {
+        const n = isFinite(num) ? num : 0;
+        return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       }
 
-      function formatMinutesToHM(totalMinutes) {
-        const mins = Math.max(0, Math.round(totalMinutes || 0));
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        return `${h}h${pad2(m)}`;
+      function fmtNum(num, dec = 1) {
+        const n = isFinite(num) ? num : 0;
+        return n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
       }
 
-      function triggerVibrate(ms = 20) {
-        try {
-          if (navigator.vibrate) navigator.vibrate(ms);
-        } catch (_) {}
+      function fmtInputDec(num) {
+        if (num === null || num === undefined || !isFinite(num)) return '';
+        return String(num).replace('.', ',');
       }
 
-      // =====================================================================
-      // PERSISTÊNCIA E MIGRAÇÃO INTELIGENTE DO LOCALSTORAGE
-      // =====================================================================
-      function parseFlexibleDateString(str) {
-        const s = String(str).trim();
-        const isoMatch = s.match(/(\d{4})-(\d{2})-(\d{2})/);
-        if (isoMatch) {
-          if (s.includes('T')) {
-            const dt = new Date(s);
-            if (!isNaN(dt.getTime())) return getLocalDateKey(dt);
-          }
-          return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
-        }
-        const brMatch = s.match(/(\d{2})\/(\d{2})\/(\d{4})/);
-        if (brMatch) {
-          return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
-        }
-        return null;
+      function fmtCompactKm(num) {
+        if (!isFinite(num)) return '0';
+        const s = Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '');
+        return s.replace('.', ',');
       }
 
-      function extractDateKeyFromAny(item) {
-        if (!item) return null;
-        if (typeof item === 'string') return parseFlexibleDateString(item);
-        if (typeof item === 'number' && item > 1000000000000) {
-          return getLocalDateKey(new Date(item));
-        }
-        if (typeof item === 'object') {
-          const candidates = [item.dateKey, item.date, item.data, item.day, item.dia, item.timestamp, item.createdAt, item.time, item.iso];
-          for (const val of candidates) {
-            if (!val) continue;
-            if (typeof val === 'number' && val > 1000000000000) return getLocalDateKey(new Date(val));
-            if (typeof val === 'string') {
-              const parsed = parseFlexibleDateString(val);
-              if (parsed) return parsed;
-            }
-          }
-        }
-        return null;
+      function fmtMinutes(totalMins) {
+        const m = Math.max(0, Math.round(totalMins || 0));
+        const h = Math.floor(m / 60);
+        const rem = m % 60;
+        return `${h}h${String(rem).padStart(2, '0')}`;
       }
 
-      function migrateFromPreviousVersions() {
-        // 1) Tenta migrar direto da v2 (estrutura idêntica)
-        try {
-          const v2Raw = localStorage.getItem(PREV_V2_KEY);
-          if (v2Raw) {
-            const v2 = JSON.parse(v2Raw);
-            if (v2 && typeof v2 === 'object' && v2.days) {
-              return {
-                unitPrice: typeof v2.unitPrice === 'number' ? v2.unitPrice : 2.30,
-                settings: { ...DEFAULT_SETTINGS },
-                days: v2.days,
-                migratedMsg: 'Dados da versão anterior importados!'
-              };
-            }
-          }
-        } catch (_) {}
+      function nowTimeStr() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
 
-        // 2) Varredura genérica em chaves legadas
-        const migratedDays = {};
-        let foundPrice = null;
-        let migratedCountTotal = 0;
+      function makeEmptyDay(settings) {
+        return {
+          count: 0,
+          rate: settings.rate,
+          logs: [],
+          profit: {
+            gasPrice: settings.defaultGas,
+            kmCarro: 0,
+            kmMoto: 0,
+            baseH: 0, baseM: 0,
+            sepH: 0, sepM: 0,
+            entH: 0, entM: 0
+          },
+          locked: false,
+          snapshot: null
+        };
+      }
 
+      // ===== NON-DESTRUCTIVE LEGACY MIGRATION =====
+      function scanLegacyLocalStorage(state) {
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
         try {
           for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (!key || key === STORAGE_KEY || key === PREV_V2_KEY) continue;
-            const raw = localStorage.getItem(key);
-            if (!raw) continue;
-
-            if (/price|valor|taxa|rate/i.test(key)) {
-              const p = parseFloat(raw.replace(',', '.'));
-              if (!isNaN(p) && p > 0 && p < 100) foundPrice = p;
-            }
-
+            const k = localStorage.key(i);
+            if (!k || k === STORAGE_KEY) continue;
+            const raw = localStorage.getItem(k);
+            if (!raw || raw[0] !== '{') continue;
             let parsed;
-            try { parsed = JSON.parse(raw); } catch (_) { continue; }
+            try { parsed = JSON.parse(raw); } catch { continue; }
+            if (!parsed || typeof parsed !== 'object') continue;
 
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              const tempMap = {};
-              for (const item of parsed) {
-                const dKey = extractDateKeyFromAny(item);
-                if (dKey) tempMap[dKey] = (tempMap[dKey] || 0) + 1;
-              }
-              for (const [dKey, qty] of Object.entries(tempMap)) {
-                if (!migratedDays[dKey]) migratedDays[dKey] = { count: 0, logs: [] };
-                migratedDays[dKey].count += qty;
-                migratedDays[dKey].logs.push({
-                  id: `mig_${dKey}_${Date.now()}`,
-                  type: 'bulk_add',
-                  delta: qty,
-                  resultingCount: migratedDays[dKey].count,
-                  time: getCurrentTimeStr(),
-                  label: `Migrado (+${qty})`
-                });
-                migratedCountTotal += qty;
-              }
-            } else if (parsed && typeof parsed === 'object') {
-              if (typeof parsed.unitPrice === 'number' && parsed.unitPrice > 0) foundPrice = parsed.unitPrice;
-              const arrs = [parsed.deliveries, parsed.entregas, parsed.history, parsed.items, parsed.registros];
-              for (const arr of arrs) {
-                if (!Array.isArray(arr) || !arr.length) continue;
-                const tempMap = {};
-                for (const item of arr) {
-                  const dKey = extractDateKeyFromAny(item);
-                  if (dKey) tempMap[dKey] = (tempMap[dKey] || 0) + 1;
-                }
-                for (const [dKey, qty] of Object.entries(tempMap)) {
-                  if (!migratedDays[dKey]) migratedDays[dKey] = { count: 0, logs: [] };
-                  migratedDays[dKey].count += qty;
-                  migratedDays[dKey].logs.push({
-                    id: `mig_${dKey}_${Date.now()}`,
-                    type: 'bulk_add',
-                    delta: qty,
-                    resultingCount: migratedDays[dKey].count,
-                    time: getCurrentTimeStr(),
-                    label: `Migrado (+${qty})`
-                  });
-                  migratedCountTotal += qty;
+            // Check if parsed itself or nested object holds YYYY-MM-DD keys
+            const containers = [parsed];
+            if (parsed.days && typeof parsed.days === 'object') containers.push(parsed.days);
+            if (parsed.records && typeof parsed.records === 'object') containers.push(parsed.records);
+            if (parsed.lucro && typeof parsed.lucro === 'object') containers.push(parsed.lucro);
+            if (parsed.profits && typeof parsed.profits === 'object') containers.push(parsed.profits);
+            if (parsed.entries && typeof parsed.entries === 'object') containers.push(parsed.entries);
+
+            for (const box of containers) {
+              for (const key of Object.keys(box)) {
+                if (!dateRegex.test(key)) continue;
+                const val = box[key];
+                if (!state.days[key]) state.days[key] = makeEmptyDay(state.settings);
+                const target = state.days[key];
+
+                if (typeof val === 'number') {
+                  if (val > 0 && target.count === 0) target.count = Math.round(val);
+                } else if (Array.isArray(val)) {
+                  // Array of delivery events
+                  const sum = val.reduce((acc, item) => {
+                    if (typeof item === 'number') return acc + item;
+                    if (item && typeof item === 'object') return acc + (Number(item.qty || item.delta || item.count || 1));
+                    return acc;
+                  }, 0);
+                  if (sum > 0 && target.count === 0) target.count = Math.round(sum);
+                } else if (val && typeof val === 'object') {
+                  const cnt = val.count ?? val.pacotes ?? val.qtd ?? val.total;
+                  if (typeof cnt === 'number' && cnt > 0 && target.count === 0) {
+                    target.count = Math.round(cnt);
+                  }
+                  const p = val.profit || val;
+                  if (p.gasPrice != null || p.gasolina != null) target.profit.gasPrice = parseDecimal(p.gasPrice ?? p.gasolina, state.settings.defaultGas);
+                  if (p.kmCarro != null || p.kmCar != null) target.profit.kmCarro = parseDecimal(p.kmCarro ?? p.kmCar, 0);
+                  if (p.kmMoto != null) target.profit.kmMoto = parseDecimal(p.kmMoto, 0);
+                  if (p.baseH != null) target.profit.baseH = parseInt(p.baseH, 10) || 0;
+                  if (p.baseM != null) target.profit.baseM = parseInt(p.baseM, 10) || 0;
+                  if (p.sepH != null) target.profit.sepH = parseInt(p.sepH, 10) || 0;
+                  if (p.sepM != null) target.profit.sepM = parseInt(p.sepM, 10) || 0;
+                  if (p.entH != null) target.profit.entH = parseInt(p.entH, 10) || 0;
+                  if (p.entM != null) target.profit.entM = parseInt(p.entM, 10) || 0;
                 }
               }
             }
           }
-        } catch (err) {
-          console.warn('Erro na migração:', err);
+        } catch (e) {
+          console.warn('Legacy scan skipped:', e);
         }
-
-        return {
-          unitPrice: foundPrice || 2.30,
-          settings: { ...DEFAULT_SETTINGS },
-          days: migratedDays,
-          migratedMsg: migratedCountTotal > 0 ? `${migratedCountTotal} entregas importadas!` : null
-        };
       }
 
+      // ===== STATE LOAD / SAVE =====
       function loadState() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            state = {
-              unitPrice: typeof parsed.unitPrice === 'number' && parsed.unitPrice >= 0 ? parsed.unitPrice : 2.30,
-              settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-              days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {}
-            };
-            return;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            parsed.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+            parsed.days = parsed.days || {};
+            return parsed;
+          } catch (e) {
+            console.error(e);
           }
-
-          const migrated = migrateFromPreviousVersions();
-          state = {
-            unitPrice: migrated.unitPrice,
-            settings: migrated.settings,
-            days: migrated.days
-          };
-          saveState();
-          if (migrated.migratedMsg) {
-            setTimeout(() => showToast(migrated.migratedMsg), 400);
-          }
-        } catch (err) {
-          console.error('Erro ao carregar estado:', err);
         }
+
+        const fresh = {
+          settings: { ...DEFAULT_SETTINGS },
+          days: {},
+          period: { preset: 'q2', from: '', to: '' }
+        };
+
+        // First scan any previous version data in localStorage
+        scanLegacyLocalStorage(fresh);
+
+        // Ensure the 3 verified days exist if not already populated
+        for (const dk of Object.keys(VERIFIED_SEED_DAYS)) {
+          if (!fresh.days[dk] || (fresh.days[dk].count === 0 && fresh.days[dk].profit.kmCarro === 0)) {
+            fresh.days[dk] = JSON.parse(JSON.stringify(VERIFIED_SEED_DAYS[dk]));
+          }
+        }
+
+        return fresh;
       }
+
+      let state = loadState();
+      let activeTab = 'contador';
+      let activeSubTab = 'periodo';
+      let selectedDate = getTodayKey();
 
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.error('Erro ao salvar estado:', err);
-        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
 
-      function ensureDayEntry(dateKey) {
+      function ensureDay(dateKey) {
         if (!state.days[dateKey]) {
-          state.days[dateKey] = { count: 0, logs: [] };
+          state.days[dateKey] = makeEmptyDay(state.settings);
         }
-        if (!Array.isArray(state.days[dateKey].logs)) state.days[dateKey].logs = [];
-        if (typeof state.days[dateKey].count !== 'number' || state.days[dateKey].count < 0) {
-          state.days[dateKey].count = 0;
-        }
-        return state.days[dateKey];
+        const d = state.days[dateKey];
+        if (!d.profit) d.profit = makeEmptyDay(state.settings).profit;
+        if (!Array.isArray(d.logs)) d.logs = [];
+        if (typeof d.locked !== 'boolean') d.locked = false;
+        return d;
       }
 
-      function getDayFinance(dateKey) {
-        const day = state.days[dateKey];
-        const f = (day && day.finance) ? day.finance : {};
+      function getEffectiveParams(day) {
+        if (day.locked && day.snapshot) {
+          return {
+            rate: day.snapshot.rate,
+            kmlCarro: day.snapshot.kmlCarro,
+            kmlMoto: day.snapshot.kmlMoto,
+            manutCarro: day.snapshot.manutCarro,
+            manutMoto: day.snapshot.manutMoto
+          };
+        }
         return {
-          gasPrice: typeof f.gasPrice === 'number' ? f.gasPrice : state.settings.lastGasPrice,
-          kmCar: typeof f.kmCar === 'number' ? f.kmCar : 0,
-          kmMoto: typeof f.kmMoto === 'number' ? f.kmMoto : 0,
-          timeBaseH: typeof f.timeBaseH === 'number' ? f.timeBaseH : 0,
-          timeBaseM: typeof f.timeBaseM === 'number' ? f.timeBaseM : 0,
-          timeSepH: typeof f.timeSepH === 'number' ? f.timeSepH : 0,
-          timeSepM: typeof f.timeSepM === 'number' ? f.timeSepM : 0,
-          timeDelH: typeof f.timeDelH === 'number' ? f.timeDelH : 0,
-          timeDelM: typeof f.timeDelM === 'number' ? f.timeDelM : 0
+          rate: typeof day.rate === 'number' ? day.rate : state.settings.rate,
+          kmlCarro: state.settings.kmlCarro,
+          kmlMoto: state.settings.kmlMoto,
+          manutCarro: state.settings.manutCarro,
+          manutMoto: state.settings.manutMoto
         };
       }
 
-      // =====================================================================
-      // CÁLCULOS FINANCEIROS EXATOS
-      // =====================================================================
-      function computeDayMetrics(dateKey) {
-        const day = state.days[dateKey];
-        const count = day ? (day.count || 0) : 0;
-        const gross = count * state.unitPrice;
-        const fin = getDayFinance(dateKey);
+      function computeDayMetrics(day) {
+        const params = getEffectiveParams(day);
+        const count = Math.max(0, parseInt(day.count, 10) || 0);
+        const gross = count * params.rate;
+        const p = day.profit || {};
+        const gasPrice = parseDecimal(p.gasPrice, state.settings.defaultGas);
+        const kmCarro = Math.max(0, parseDecimal(p.kmCarro, 0));
+        const kmMoto = Math.max(0, parseDecimal(p.kmMoto, 0));
+        const totalKm = kmCarro + kmMoto;
 
-        const carCons = state.settings.carConsumption > 0 ? state.settings.carConsumption : 9.5;
-        const motoCons = state.settings.motoConsumption > 0 ? state.settings.motoConsumption : 35;
-        const carMaintRate = state.settings.carMaintPerKm >= 0 ? state.settings.carMaintPerKm : 0.30;
-        const motoMaintRate = state.settings.motoMaintPerKm >= 0 ? state.settings.motoMaintPerKm : 0.14;
-
-        const gasCar = (fin.kmCar / carCons) * fin.gasPrice;
-        const gasMoto = (fin.kmMoto / motoCons) * fin.gasPrice;
-        const gasCost = gasCar + gasMoto;
-
-        const maintCar = fin.kmCar * carMaintRate;
-        const maintMoto = fin.kmMoto * motoMaintRate;
-        const maintCost = maintCar + maintMoto;
-
+        const gasCost = (params.kmlCarro > 0 ? (kmCarro / params.kmlCarro) : 0) * gasPrice
+                      + (params.kmlMoto > 0 ? (kmMoto / params.kmlMoto) : 0) * gasPrice;
+        const maintCost = kmCarro * params.manutCarro + kmMoto * params.manutMoto;
         const totalCost = gasCost + maintCost;
         const netProfit = gross - totalCost;
         const margin = gross > 0 ? (netProfit / gross) * 100 : 0;
         const profitPerPkg = count > 0 ? netProfit / count : 0;
 
-        const totalMinutes =
-          (fin.timeBaseH * 60 + fin.timeBaseM) +
-          (fin.timeSepH * 60 + fin.timeSepM) +
-          (fin.timeDelH * 60 + fin.timeDelM);
-        const totalHours = totalMinutes / 60;
-        const hourlyRate = totalHours > 0 ? netProfit / totalHours : 0;
-        const totalKm = fin.kmCar + fin.kmMoto;
-
-        const hasActivity = count > 0 || totalKm > 0 || totalMinutes > 0;
+        const baseMin = (parseInt(p.baseH, 10) || 0) * 60 + (parseInt(p.baseM, 10) || 0);
+        const sepMin = (parseInt(p.sepH, 10) || 0) * 60 + (parseInt(p.sepM, 10) || 0);
+        const entMin = (parseInt(p.entH, 10) || 0) * 60 + (parseInt(p.entM, 10) || 0);
+        const totalMin = baseMin + sepMin + entMin;
+        const profitPerHour = totalMin > 0 ? netProfit / (totalMin / 60) : 0;
 
         return {
-          dateKey,
-          count,
-          gross,
-          fin,
-          gasCost,
-          maintCost,
-          totalCost,
-          netProfit,
-          margin,
-          profitPerPkg,
-          totalMinutes,
-          totalHours,
-          hourlyRate,
-          totalKm,
-          hasActivity
+          params, count, gross, gasPrice, kmCarro, kmMoto, totalKm,
+          gasCost, maintCost, totalCost, netProfit, margin,
+          profitPerPkg, totalMin, profitPerHour
         };
       }
 
-      // =====================================================================
-      // AÇÕES DO CONTADOR
-      // =====================================================================
-      function addDeliveries(amount, isQuickBulk = false) {
-        const qty = parseInt(amount, 10);
-        if (isNaN(qty) || qty <= 0) return;
+      // ===== PERIOD PRESETS =====
+      function computePresetRange(preset, refDateKey) {
+        const ref = parseDateKey(refDateKey || getTodayKey());
+        const y = ref.getFullYear();
+        const m = ref.getMonth(); // 0-indexed
+        const mm = String(m + 1).padStart(2, '0');
+        const lastDay = new Date(y, m + 1, 0).getDate();
+        const ddLast = String(lastDay).padStart(2, '0');
 
-        const day = ensureDayEntry(selectedDate);
-        day.count += qty;
-        day.logs.push({
-          id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          type: isQuickBulk ? 'bulk_add' : 'add',
-          delta: qty,
-          resultingCount: day.count,
-          time: getCurrentTimeStr(),
-          label: isQuickBulk ? `Lançamento +${qty}` : '+1'
-        });
+        if (preset === 'q1') return { from: `${y}-${mm}-01`, to: `${y}-${mm}-15` };
+        if (preset === 'q2') return { from: `${y}-${mm}-16`, to: `${y}-${mm}-${ddLast}` };
+        if (preset === 'month') return { from: `${y}-${mm}-01`, to: `${y}-${mm}-${ddLast}` };
 
-        saveState();
-        triggerVibrate(isQuickBulk ? 30 : 18);
-        renderAll();
-      }
-
-      function subtractOne() {
-        const day = ensureDayEntry(selectedDate);
-        if (day.count <= 0) {
-          showToast('Contagem já está zerada');
-          return;
-        }
-        day.count = Math.max(0, day.count - 1);
-        day.logs.push({
-          id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          type: 'sub',
-          delta: -1,
-          resultingCount: day.count,
-          time: getCurrentTimeStr(),
-          label: 'Ajuste −1'
-        });
-        saveState();
-        triggerVibrate(15);
-        renderAll();
-      }
-
-      function undoLast() {
-        const day = ensureDayEntry(selectedDate);
-        if (day.logs.length > 0) {
-          const last = day.logs.pop();
-          if (last.type === 'set' && typeof last.prevCount === 'number') {
-            day.count = Math.max(0, last.prevCount);
-          } else if (typeof last.delta === 'number') {
-            day.count = Math.max(0, day.count - last.delta);
-          } else {
-            day.count = Math.max(0, day.count - 1);
-          }
-          saveState();
-          triggerVibrate(15);
-          renderAll();
-          showToast('Último lançamento desfeito');
-          return;
-        }
-        if (day.count > 0) {
-          day.count = Math.max(0, day.count - 1);
-          saveState();
-          triggerVibrate(15);
-          renderAll();
-          showToast('Removido 1 pacote');
-        } else {
-          showToast('Nada para desfazer neste dia');
-        }
-      }
-
-      function setExactCount(targetValue) {
-        const val = parseInt(targetValue, 10);
-        if (isNaN(val) || val < 0) return;
-
-        const day = ensureDayEntry(selectedDate);
-        const prev = day.count;
-        if (val === prev) {
-          showToast(`O dia já está com ${val} pacotes`);
-          return;
-        }
-        day.count = val;
-        day.logs.push({
-          id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          type: 'set',
-          delta: val - prev,
-          prevCount: prev,
-          resultingCount: val,
-          time: getCurrentTimeStr(),
-          label: `Definido para ${val}`
-        });
-        saveState();
-        triggerVibrate(25);
-        renderAll();
-        showToast(`Total definido para ${val}`);
-      }
-
-      function deleteSpecificLog(logId) {
-        const day = ensureDayEntry(selectedDate);
-        const idx = day.logs.findIndex(l => l.id === logId);
-        if (idx === -1) return;
-
-        const [removed] = day.logs.splice(idx, 1);
-        if (removed.type === 'set' && typeof removed.prevCount === 'number') {
-          day.count = Math.max(0, removed.prevCount);
-        } else if (typeof removed.delta === 'number') {
-          day.count = Math.max(0, day.count - removed.delta);
-        }
-        saveState();
-        renderAll();
-        showToast('Registro removido');
-      }
-
-      // =====================================================================
-      // AÇÕES DA TELA LUCRO (SALVAMENTO AUTOMÁTICO AO DIGITAR)
-      // =====================================================================
-      function saveFinanceFromInputs() {
-        const day = ensureDayEntry(selectedDate);
-        const gasPrice = parseLocaleFloat(document.getElementById('inputGasPrice').value);
-        const kmCar = parseLocaleFloat(document.getElementById('inputKmCar').value);
-        const kmMoto = parseLocaleFloat(document.getElementById('inputKmMoto').value);
-
-        const timeBaseH = parseNonNegInt(document.getElementById('inputTimeBaseH').value);
-        const timeBaseM = Math.min(59, parseNonNegInt(document.getElementById('inputTimeBaseM').value));
-        const timeSepH = parseNonNegInt(document.getElementById('inputTimeSepH').value);
-        const timeSepM = Math.min(59, parseNonNegInt(document.getElementById('inputTimeSepM').value));
-        const timeDelH = parseNonNegInt(document.getElementById('inputTimeDelH').value);
-        const timeDelM = Math.min(59, parseNonNegInt(document.getElementById('inputTimeDelM').value));
-
-        day.finance = {
-          gasPrice: gasPrice > 0 ? gasPrice : state.settings.lastGasPrice,
-          kmCar,
-          kmMoto,
-          timeBaseH,
-          timeBaseM,
-          timeSepH,
-          timeSepM,
-          timeDelH,
-          timeDelM
-        };
-
-        if (gasPrice > 0) {
-          state.settings.lastGasPrice = gasPrice;
-        }
-
-        saveState();
-        renderProfitSummaryOnly();
-        renderProfitPeriodSection();
-      }
-
-      function populateProfitInputs() {
-        const fin = getDayFinance(selectedDate);
-        document.getElementById('inputGasPrice').value = formatNumberBR(fin.gasPrice, 2);
-        document.getElementById('inputKmCar').value = fin.kmCar > 0 ? formatNumberCompact(fin.kmCar) : '';
-        document.getElementById('inputKmMoto').value = fin.kmMoto > 0 ? formatNumberCompact(fin.kmMoto) : '';
-
-        document.getElementById('inputTimeBaseH').value = fin.timeBaseH > 0 ? fin.timeBaseH : '';
-        document.getElementById('inputTimeBaseM').value = fin.timeBaseM > 0 ? fin.timeBaseM : '';
-        document.getElementById('inputTimeSepH').value = fin.timeSepH > 0 ? fin.timeSepH : '';
-        document.getElementById('inputTimeSepM').value = fin.timeSepM > 0 ? fin.timeSepM : '';
-        document.getElementById('inputTimeDelH').value = fin.timeDelH > 0 ? fin.timeDelH : '';
-        document.getElementById('inputTimeDelM').value = fin.timeDelM > 0 ? fin.timeDelM : '';
-      }
-
-      // =====================================================================
-      // PRESETS DE PERÍODO (QUINZENAS / MÊS / TUDO)
-      // =====================================================================
-      function computePresetRange(presetName) {
-        const ref = parseLocalDateKey(selectedDate);
-        const year = ref.getFullYear();
-        const month = ref.getMonth();
-        const lastDay = new Date(year, month + 1, 0).getDate();
-
-        if (presetName === 'q1') {
-          return { start: `${year}-${pad2(month + 1)}-01`, end: `${year}-${pad2(month + 1)}-15` };
-        }
-        if (presetName === 'q2') {
-          return { start: `${year}-${pad2(month + 1)}-16`, end: `${year}-${pad2(month + 1)}-${pad2(lastDay)}` };
-        }
-        if (presetName === 'month') {
-          return { start: `${year}-${pad2(month + 1)}-01`, end: `${year}-${pad2(month + 1)}-${pad2(lastDay)}` };
-        }
         // 'all'
-        const keys = Object.keys(state.days).filter(k => computeDayMetrics(k).hasActivity).sort();
-        if (keys.length > 0) {
-          return { start: keys[0], end: keys[keys.length - 1] };
+        const keys = Object.keys(state.days).filter(k => {
+          const d = state.days[k];
+          return (d.count > 0) || (d.profit && (d.profit.kmCarro > 0 || d.profit.kmMoto > 0));
+        }).sort();
+        if (keys.length === 0) return { from: `${y}-${mm}-01`, to: `${y}-${mm}-${ddLast}` };
+        return { from: keys[0], to: keys[keys.length - 1] };
+      }
+
+      function initPeriod() {
+        const today = getTodayKey();
+        const dayNum = parseInt(today.split('-')[2], 10);
+        const defaultPreset = dayNum <= 15 ? 'q1' : 'q2';
+        if (!state.period || !state.period.from || !state.period.to) {
+          const r = computePresetRange(defaultPreset, today);
+          state.period = { preset: defaultPreset, from: r.from, to: r.to };
+          saveState();
         }
-        const today = getLocalDateKey(new Date());
-        return { start: today, end: today };
       }
 
-      function applyCounterPreset(presetName) {
-        counterPreset = presetName;
-        const range = computePresetRange(presetName);
-        counterFilterStart = range.start;
-        counterFilterEnd = range.end;
-        document.getElementById('filterStartDate').value = counterFilterStart;
-        document.getElementById('filterEndDate').value = counterFilterEnd;
-        renderCounterPeriodSection();
+      function getDaysInPeriod() {
+        const from = state.period.from;
+        const to = state.period.to;
+        return Object.keys(state.days)
+          .filter(k => {
+            const d = state.days[k];
+            const hasActivity = (d.count > 0) || (d.profit && (d.profit.kmCarro > 0 || d.profit.kmMoto > 0)) || d.locked;
+            if (!hasActivity) return false;
+            if (from && k < from) return false;
+            if (to && k > to) return false;
+            return true;
+          })
+          .sort((a, b) => b.localeCompare(a));
       }
 
-      function applyProfitPreset(presetName) {
-        profitPreset = presetName;
-        const range = computePresetRange(presetName);
-        profitFilterStart = range.start;
-        profitFilterEnd = range.end;
-        document.getElementById('profitFilterStart').value = profitFilterStart;
-        document.getElementById('profitFilterEnd').value = profitFilterEnd;
-        renderProfitPeriodSection();
+      // ===== TOAST =====
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
       }
 
-      // =====================================================================
-      // RENDERIZAÇÃO GERAL
-      // =====================================================================
-      function renderAll() {
-        renderHeader();
-        renderCounterSummary();
-        renderCounterPeriodSection();
-        renderCounterDayLogs();
-        populateProfitInputs();
-        renderProfitSummaryOnly();
-        renderProfitPeriodSection();
+      function notifyLocked() {
+        if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+        showToast('🔒 Dia bloqueado. Toque no cadeado para editar.');
       }
 
+      // ===== LOCK / UNLOCK LOGIC =====
+      function lockCurrentDay() {
+        const day = ensureDay(selectedDate);
+        day.locked = true;
+        day.snapshot = {
+          rate: typeof day.rate === 'number' ? day.rate : state.settings.rate,
+          kmlCarro: state.settings.kmlCarro,
+          kmlMoto: state.settings.kmlMoto,
+          manutCarro: state.settings.manutCarro,
+          manutMoto: state.settings.manutMoto
+        };
+        saveState();
+        renderAll();
+        if (navigator.vibrate) navigator.vibrate(25);
+        showToast(`🔒 Dia ${formatDateBR(selectedDate)} bloqueado!`);
+      }
+
+      function unlockCurrentDay() {
+        const day = ensureDay(selectedDate);
+        day.locked = false;
+        day.snapshot = null;
+        saveState();
+        renderAll();
+        showToast(`🔓 Dia ${formatDateBR(selectedDate)} liberado para edição.`);
+      }
+
+      function openUnlockModal() {
+        document.getElementById('modalUnlockText').textContent =
+          `O dia ${formatDateBR(selectedDate)} está bloqueado contra cliques acidentais. Deseja desbloquear para fazer alterações?`;
+        document.getElementById('modalUnlock').classList.add('open');
+      }
+
+      // ===== COUNT MUTATIONS =====
+      function addLog(day, delta, label) {
+        day.logs.unshift({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          delta,
+          totalAfter: day.count,
+          label,
+          time: nowTimeStr()
+        });
+      }
+
+      function handleAddOne() {
+        const day = ensureDay(selectedDate);
+        if (day.locked) return notifyLocked();
+        day.count = (day.count || 0) + 1;
+        addLog(day, 1, '+1 entrega');
+        saveState();
+        renderAll();
+        if (navigator.vibrate) navigator.vibrate(15);
+      }
+
+      function handleMinusOne() {
+        const day = ensureDay(selectedDate);
+        if (day.locked) return notifyLocked();
+        if ((day.count || 0) <= 0) return showToast('Contagem já está em 0.');
+        day.count -= 1;
+        addLog(day, -1, '-1 pacote');
+        saveState();
+        renderAll();
+      }
+
+      function handleUndo() {
+        const day = ensureDay(selectedDate);
+        if (day.locked) return notifyLocked();
+        if (!day.logs.length) return showToast('Nenhum registro para desfazer.');
+        const last = day.logs.shift();
+        day.count = Math.max(0, (day.count || 0) - (last.delta || 0));
+        saveState();
+        renderAll();
+        showToast('Último lançamento desfeito.');
+      }
+
+      function handleQuickAdd() {
+        const day = ensureDay(selectedDate);
+        if (day.locked) return notifyLocked();
+        const inp = document.getElementById('quickQtyInput');
+        const val = parseInt(inp.value, 10);
+        if (!val || val <= 0) return showToast('Digite uma quantidade inteira válida.');
+        day.count = (day.count || 0) + val;
+        addLog(day, val, `+${val} pacotes (somar)`);
+        inp.value = '';
+        saveState();
+        renderAll();
+        showToast(`+${val} pacotes somados!`);
+      }
+
+      function handleQuickSet() {
+        const day = ensureDay(selectedDate);
+        if (day.locked) return notifyLocked();
+        const inp = document.getElementById('quickQtyInput');
+        const val = parseInt(inp.value, 10);
+        if (isNaN(val) || val < 0) return showToast('Digite um número inteiro (0 ou maior).');
+        const diff = val - (day.count || 0);
+        day.count = val;
+        addLog(day, diff, `Definido: ${val} pacotes`);
+        inp.value = '';
+        saveState();
+        renderAll();
+        showToast(`Total definido para ${val} pacotes.`);
+      }
+
+      // ===== RENDERING =====
       function renderHeader() {
+        const day = ensureDay(selectedDate);
+        const locked = !!day.locked;
+        const today = getTodayKey();
+
         document.getElementById('headerTitle').textContent =
-          activeScreen === 'counter' ? 'CONTADOR DE ENTREGAS' : 'LUCRO REAL';
-        document.getElementById('selectedDateDisplay').textContent = formatBR(selectedDate);
-        document.getElementById('datePickerInput').value = selectedDate;
+          activeTab === 'contador' ? 'CONTADOR DE ENTREGAS' : 'LUCRO REAL';
+        document.getElementById('dateDisplay').textContent = formatDateBR(selectedDate);
+        document.getElementById('datePicker').value = selectedDate;
 
-        const todayKey = getLocalDateKey(new Date());
-        const wrap = document.getElementById('goToTodayWrap');
-        if (selectedDate !== todayKey) {
-          wrap.classList.remove('hidden');
-        } else {
-          wrap.classList.add('hidden');
+        const lockBtn = document.getElementById('btnToggleLock');
+        lockBtn.innerHTML = locked ? ICON_LOCKED : ICON_UNLOCKED;
+        lockBtn.classList.toggle('is-locked', locked);
+        lockBtn.title = locked ? 'Dia bloqueado — toque para desbloquear' : 'Toque para bloquear este dia';
+
+        // Header row 2 (lock badge + Ir para hoje)
+        const row2 = document.getElementById('headerRow2');
+        let html = '';
+        if (locked) {
+          html += `<span class="lock-status-pill">🔒 Dia bloqueado</span>`;
         }
-      }
-
-      function renderCounterSummary() {
-        const day = ensureDayEntry(selectedDate);
-        const gross = day.count * state.unitPrice;
-        document.getElementById('daySummaryLabel').textContent = getDateSummaryLabel(selectedDate);
-        document.getElementById('dayCountValue').textContent = day.count;
-        document.getElementById('unitPriceBadge').textContent = formatCurrency(state.unitPrice);
-        document.getElementById('dayGrossValue').textContent = formatCurrency(gross);
-        document.getElementById('dayLogsBadge').textContent = `(${day.logs.length})`;
-      }
-
-      function getCounterFilteredDays() {
-        const start = counterFilterStart || '0000-01-01';
-        const end = counterFilterEnd || '9999-12-31';
-        return Object.keys(state.days)
-          .filter(k => (state.days[k]?.count || 0) > 0 && k >= start && k <= end)
-          .sort((a, b) => b.localeCompare(a));
-      }
-
-      function renderCounterPeriodSection() {
-        document.querySelectorAll('.counter-preset-chip').forEach(btn => {
-          const active = btn.dataset.counterPreset === counterPreset;
-          btn.classList.toggle('bg-emeraldaccent/15', active);
-          btn.classList.toggle('text-emeraldaccent', active);
-          btn.classList.toggle('border-emeraldaccent/50', active);
-          btn.classList.toggle('bg-appbg', !active);
-          btn.classList.toggle('text-txtmuted', !active);
-          btn.classList.toggle('border-cardborder', !active);
-        });
-
-        const keys = getCounterFilteredDays();
-        let totalCount = 0;
-        keys.forEach(k => { totalCount += (state.days[k]?.count || 0); });
-        const totalGross = totalCount * state.unitPrice;
-        const avg = keys.length > 0 ? totalCount / keys.length : 0;
-
-        document.getElementById('periodTotalCount').textContent = totalCount;
-        document.getElementById('periodTotalGross').textContent = formatCurrency(totalGross);
-        document.getElementById('periodDaysWorked').textContent = keys.length;
-        document.getElementById('periodAvgPerDay').textContent = formatNumberBR(avg, 1);
-
-        const listEl = document.getElementById('periodDaysList');
-        if (!keys.length) {
-          listEl.innerHTML = `<div class="py-6 text-center text-xs text-txtmuted bg-appbg/60 rounded-xl border border-dashed border-cardborder">Nenhuma entrega registrada neste período.</div>`;
-          return;
+        if (selectedDate !== today) {
+          html += `<button class="today-pill" id="btnGoToday">↩ Ir para hoje</button>`;
         }
+        row2.innerHTML = html;
 
-        listEl.innerHTML = keys.map(k => {
-          const count = state.days[k].count;
-          const gross = count * state.unitPrice;
-          const isCurrent = k === selectedDate;
-          const borderCls = isCurrent
-            ? 'border-emeraldaccent/70 bg-emeraldaccent/10'
-            : 'border-cardborder bg-appbg hover:border-txtmuted/40';
-          return `
-            <button type="button" data-select-day="${k}"
-              class="w-full text-left px-3 py-2.5 rounded-xl border ${borderCls} flex items-center justify-between transition btn-press">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2 h-2 rounded-full ${isCurrent ? 'bg-emeraldaccent' : 'bg-cardborder'} shrink-0"></span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-txtmain">${formatBR(k)} <span class="text-txtmuted font-medium">• ${formatWeekdayBR(k)}</span></div>
-                  <div class="text-[11px] text-txtmuted">${count} ${count === 1 ? 'pacote' : 'pacotes'}</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-xs font-extrabold text-emeraldaccent">${formatCurrency(gross)}</div>
-                <div class="text-[10px] text-txtmuted">${isCurrent ? 'Selecionado' : 'Editar ›'}</div>
-              </div>
-            </button>`;
-        }).join('');
-
-        listEl.querySelectorAll('[data-select-day]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            selectedDate = btn.dataset.selectDay;
+        const goToday = document.getElementById('btnGoToday');
+        if (goToday) {
+          goToday.addEventListener('click', () => {
+            selectedDate = getTodayKey();
             renderAll();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast(`Editando ${formatBR(selectedDate)}`);
           });
-        });
+        }
+
+        document.getElementById('lockBanner').classList.toggle('visible', locked);
       }
 
-      function renderCounterDayLogs() {
-        const day = ensureDayEntry(selectedDate);
-        document.getElementById('logsDateTitle').textContent = formatBR(selectedDate);
-        const listEl = document.getElementById('dayLogsList');
+      function renderContador() {
+        const day = ensureDay(selectedDate);
+        const locked = !!day.locked;
+        const m = computeDayMetrics(day);
 
+        document.getElementById('cardDateLabel').textContent = formatDateBR(selectedDate);
+        document.getElementById('dayCountNum').textContent = m.count;
+        document.getElementById('rateLabel').textContent = fmtBRL(m.params.rate);
+        document.getElementById('dayGrossVal').textContent = fmtBRL(m.gross);
+
+        // Lock states on Contador controls
+        const btnEditRate = document.getElementById('btnEditRate');
+        btnEditRate.classList.toggle('locked-control', locked);
+
+        const btnAddOne = document.getElementById('btnAddOne');
+        btnAddOne.classList.toggle('is-locked', locked);
+        if (locked) {
+          btnAddOne.innerHTML = `<span class="plus">🔒 DIA BLOQUEADO</span><span class="sub">Toque no cadeado lá em cima para liberar</span>`;
+        } else {
+          btnAddOne.innerHTML = `<span class="plus">+1</span><span class="sub">ENTREGA</span>`;
+        }
+
+        document.getElementById('btnUndo').classList.toggle('locked-control', locked);
+        document.getElementById('btnMinusOne').classList.toggle('locked-control', locked);
+        document.getElementById('quickQtyInput').disabled = locked;
+        document.getElementById('btnQuickAdd').classList.toggle('locked-control', locked);
+        document.getElementById('btnQuickSet').classList.toggle('locked-control', locked);
+        document.getElementById('btnClearDay').classList.toggle('locked-control', locked);
+
+        // Logs count
+        document.getElementById('subTabLogsBtn').textContent = `Registros do Dia (${day.logs.length})`;
+
+        // Render Logs sub-tab
+        const logsEl = document.getElementById('dayLogsList');
         if (!day.logs.length) {
-          listEl.innerHTML = `<div class="py-6 text-center text-xs text-txtmuted bg-appbg/60 rounded-xl border border-dashed border-cardborder">Nenhum lançamento individual em ${formatBR(selectedDate)}.</div>`;
-          return;
-        }
-
-        const reversed = [...day.logs].reverse();
-        listEl.innerHTML = reversed.map(log => {
-          const badgeColor = log.delta < 0
-            ? 'bg-dangeraccent/15 text-dangeraccent border-dangeraccent/30'
-            : 'bg-emeraldaccent/15 text-emeraldaccent border-emeraldaccent/30';
-          return `
-            <div class="px-3 py-2.5 rounded-xl bg-appbg border border-cardborder flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${badgeColor} shrink-0">#${log.resultingCount}</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-semibold text-txtmain truncate">${log.label}</div>
-                  <div class="text-[10px] text-txtmuted">às ${log.time}</div>
-                </div>
+          logsEl.innerHTML = `<div class="empty-note">Nenhum lançamento registrado neste dia.</div>`;
+        } else {
+          logsEl.innerHTML = day.logs.map((lg, idx) => `
+            <div class="log-item">
+              <div>
+                <div class="log-title">${lg.label}</div>
+                <div class="log-time">${lg.time} • Total após: ${lg.totalAfter} pct</div>
               </div>
-              <button type="button" data-del-log="${log.id}" aria-label="Excluir registro"
-                class="w-7 h-7 rounded-lg text-txtmuted hover:text-dangeraccent hover:bg-dangeraccent/10 flex items-center justify-center transition">×</button>
-            </div>`;
-        }).join('');
+              <button class="log-del-btn" data-log-idx="${idx}" ${locked ? 'disabled' : ''}>Excluir</button>
+            </div>
+          `).join('');
 
-        listEl.querySelectorAll('[data-del-log]').forEach(btn => {
-          btn.addEventListener('click', () => deleteSpecificLog(btn.dataset.delLog));
-        });
-      }
-
-      function renderProfitSummaryOnly() {
-        const m = computeDayMetrics(selectedDate);
-
-        document.getElementById('profitDayPackages').textContent = m.count;
-        document.getElementById('profitDayGross').textContent = formatCurrency(m.gross);
-        document.getElementById('profitFormDateLabel').textContent = getDateSummaryLabel(selectedDate);
-
-        document.getElementById('resDayGasCost').textContent = formatCurrency(m.gasCost);
-        document.getElementById('resDayGasSubtext').textContent =
-          `Carro ${formatNumberCompact(state.settings.carConsumption)} km / litro • Moto ${formatNumberCompact(state.settings.motoConsumption)} km / litro • Gasolina ${formatCurrency(m.fin.gasPrice)} / litro`;
-
-        document.getElementById('resDayMaintCost').textContent = formatCurrency(m.maintCost);
-        document.getElementById('resDayMaintSubtext').textContent =
-          `Considerando ${formatCurrency(state.settings.carMaintPerKm)} o km pro carro e ${formatCurrency(state.settings.motoMaintPerKm)} o km pra moto`;
-
-        document.getElementById('resDayTotalCost').textContent = formatCurrency(m.totalCost);
-
-        const netEl = document.getElementById('resDayNetProfit');
-        netEl.textContent = formatCurrency(m.netProfit);
-        netEl.classList.toggle('text-emeraldaccent', m.netProfit >= 0);
-        netEl.classList.toggle('text-dangeraccent', m.netProfit < 0);
-
-        document.getElementById('resDayMargin').textContent = `${formatNumberBR(m.margin, 1)}%`;
-        document.getElementById('resDayProfitPerPkg').textContent = formatCurrency(m.profitPerPkg);
-        document.getElementById('resDayHourly').textContent = `${formatCurrency(m.hourlyRate)}/h`;
-        document.getElementById('resDayTotalTime').textContent = formatMinutesToHM(m.totalMinutes);
-        document.getElementById('resDayTotalKm').textContent =
-          `${formatNumberBR(m.totalKm, 1)} km (${formatNumberCompact(m.fin.kmCar)} carro + ${formatNumberCompact(m.fin.kmMoto)} moto)`;
-      }
-
-      function getProfitFilteredDays() {
-        const start = profitFilterStart || '0000-01-01';
-        const end = profitFilterEnd || '9999-12-31';
-        return Object.keys(state.days)
-          .filter(k => k >= start && k <= end && computeDayMetrics(k).hasActivity)
-          .sort((a, b) => b.localeCompare(a));
-      }
-
-      function renderProfitPeriodSection() {
-        document.querySelectorAll('.profit-preset-chip').forEach(btn => {
-          const active = btn.dataset.profitPreset === profitPreset;
-          btn.classList.toggle('bg-emeraldaccent/15', active);
-          btn.classList.toggle('text-emeraldaccent', active);
-          btn.classList.toggle('border-emeraldaccent/50', active);
-          btn.classList.toggle('bg-appbg', !active);
-          btn.classList.toggle('text-txtmuted', !active);
-          btn.classList.toggle('border-cardborder', !active);
-        });
-
-        const keys = getProfitFilteredDays();
-        let totalPkgs = 0, totalGross = 0, totalGas = 0, totalMaint = 0, totalCost = 0, totalNet = 0, totalKm = 0, totalMin = 0;
-
-        const metricsList = keys.map(k => {
-          const m = computeDayMetrics(k);
-          totalPkgs += m.count;
-          totalGross += m.gross;
-          totalGas += m.gasCost;
-          totalMaint += m.maintCost;
-          totalCost += m.totalCost;
-          totalNet += m.netProfit;
-          totalKm += m.totalKm;
-          totalMin += m.totalMinutes;
-          return m;
-        });
-
-        const avgHourly = totalMin > 0 ? totalNet / (totalMin / 60) : 0;
-
-        const netEl = document.getElementById('periodProfitNet');
-        netEl.textContent = formatCurrency(totalNet);
-        netEl.classList.toggle('text-emeraldaccent', totalNet >= 0);
-        netEl.classList.toggle('text-dangeraccent', totalNet < 0);
-
-        document.getElementById('periodProfitGross').textContent = formatCurrency(totalGross);
-        document.getElementById('periodProfitPkgsDays').textContent = `${totalPkgs} pct • ${keys.length} ${keys.length === 1 ? 'dia' : 'dias'}`;
-        document.getElementById('periodProfitGas').textContent = formatCurrency(totalGas);
-        document.getElementById('periodProfitMaint').textContent = formatCurrency(totalMaint);
-        document.getElementById('periodProfitTotalCost').textContent = formatCurrency(totalCost);
-        document.getElementById('periodProfitHourly').textContent = `${formatCurrency(avgHourly)}/h`;
-        document.getElementById('periodProfitKm').textContent = `${formatNumberBR(totalKm, 1)} km`;
-        document.getElementById('periodProfitTime').textContent = formatMinutesToHM(totalMin);
-
-        const listEl = document.getElementById('profitPeriodDaysList');
-        if (!metricsList.length) {
-          listEl.innerHTML = `<div class="py-6 text-center text-xs text-txtmuted bg-appbg/60 rounded-xl border border-dashed border-cardborder">Nenhum movimento neste período.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = metricsList.map(m => {
-          const isCurrent = m.dateKey === selectedDate;
-          const borderCls = isCurrent
-            ? 'border-emeraldaccent/70 bg-emeraldaccent/10'
-            : 'border-cardborder bg-appbg hover:border-txtmuted/40';
-          const netColor = m.netProfit >= 0 ? 'text-emeraldaccent' : 'text-dangeraccent';
-          return `
-            <button type="button" data-profit-day="${m.dateKey}"
-              class="w-full text-left px-3 py-2.5 rounded-xl border ${borderCls} transition btn-press">
-              <div class="flex items-center justify-between gap-2">
-                <div class="text-xs font-bold text-txtmain">
-                  ${formatBR(m.dateKey)} <span class="text-txtmuted font-medium">• ${formatWeekdayBR(m.dateKey)}</span>
-                </div>
-                <div class="text-xs font-extrabold ${netColor}">
-                  ${formatCurrency(m.netProfit)}
-                </div>
-              </div>
-              <div class="mt-1 flex items-center justify-between text-[11px] text-txtmuted">
-                <span>${m.count} pct • Bruto ${formatCurrency(m.gross)}</span>
-                <span>Custos ${formatCurrency(m.totalCost)}</span>
-              </div>
-            </button>`;
-        }).join('');
-
-        listEl.querySelectorAll('[data-profit-day]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            selectedDate = btn.dataset.profitDay;
-            renderAll();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast(`Dia ${formatBR(selectedDate)} selecionado`);
+          logsEl.querySelectorAll('.log-del-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (day.locked) return notifyLocked();
+              const idx = parseInt(btn.dataset.logIdx, 10);
+              const removed = day.logs.splice(idx, 1)[0];
+              if (removed) {
+                day.count = Math.max(0, (day.count || 0) - (removed.delta || 0));
+              }
+              saveState();
+              renderAll();
+            });
           });
+        }
+
+        // Period section
+        renderPeriodSync();
+        const keys = getDaysInPeriod();
+        let totPkg = 0;
+        let totGross = 0;
+        let workedDays = 0;
+
+        keys.forEach(k => {
+          const dm = computeDayMetrics(ensureDay(k));
+          totPkg += dm.count;
+          totGross += dm.gross;
+          if (dm.count > 0) workedDays += 1;
+        });
+
+        document.getElementById('periodTotalPkg').textContent = totPkg;
+        document.getElementById('periodTotalGross').textContent = fmtBRL(totGross);
+        document.getElementById('periodDaysWorked').textContent = workedDays;
+        document.getElementById('periodAvgPkg').textContent = `${fmtNum(workedDays ? totPkg / workedDays : 0, 1)} pct/dia`;
+
+        const listEl = document.getElementById('contadorDaysList');
+        if (!keys.length) {
+          listEl.innerHTML = `<div class="empty-note">Nenhum dia encontrado neste período.</div>`;
+        } else {
+          listEl.innerHTML = keys.map(k => {
+            const d = ensureDay(k);
+            const dm = computeDayMetrics(d);
+            const isSel = k === selectedDate;
+            const lockTag = d.locked ? `<span class="mini-lock-badge">🔒 Travado</span>` : '';
+            const statusTxt = isSel ? 'Selecionado' : (d.locked ? 'Ver 🔒' : 'Editar ›');
+            return `
+              <button class="day-item ${isSel ? 'selected' : ''}" data-day-key="${k}">
+                <div class="day-left">
+                  <span class="day-dot"></span>
+                  <div>
+                    <div class="day-date-line">${formatDateBR(k)} • ${getWeekdayShort(k)} ${lockTag}</div>
+                    <div class="day-sub">${dm.count} pacotes</div>
+                  </div>
+                </div>
+                <div class="day-right">
+                  <div class="day-val">${fmtBRL(dm.gross)}</div>
+                  <div class="day-action-txt">${statusTxt}</div>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('.day-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              selectedDate = btn.dataset.dayKey;
+              renderAll();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          });
+        }
+      }
+
+      function renderLucro(skipInputSync = false) {
+        const day = ensureDay(selectedDate);
+        const locked = !!day.locked;
+        const m = computeDayMetrics(day);
+        const p = day.profit;
+
+        document.getElementById('lucroDayPkg').textContent = m.count;
+        document.getElementById('lucroDayGross').textContent = fmtBRL(m.gross);
+        document.getElementById('lucroDateHeading').textContent = formatDateBR(selectedDate);
+
+        const badge = document.getElementById('saveStatusBadge');
+        badge.textContent = locked ? '🔒 Bloqueado' : 'Salvo auto';
+        badge.classList.toggle('locked', locked);
+
+        // Sync inputs unless user is actively typing
+        const inputIds = ['inGasPrice', 'inKmCarro', 'inKmMoto', 'inBaseH', 'inBaseM', 'inSepH', 'inSepM', 'inEntH', 'inEntM'];
+        if (!skipInputSync) {
+          document.getElementById('inGasPrice').value = fmtInputDec(p.gasPrice ?? state.settings.defaultGas);
+          document.getElementById('inKmCarro').value = fmtInputDec(p.kmCarro ?? 0);
+          document.getElementById('inKmMoto').value = fmtInputDec(p.kmMoto ?? 0);
+          document.getElementById('inBaseH').value = p.baseH ?? 0;
+          document.getElementById('inBaseM').value = String(p.baseM ?? 0).padStart(2, '0');
+          document.getElementById('inSepH').value = p.sepH ?? 0;
+          document.getElementById('inSepM').value = String(p.sepM ?? 0).padStart(2, '0');
+          document.getElementById('inEntH').value = p.entH ?? 0;
+          document.getElementById('inEntM').value = String(p.entM ?? 0).padStart(2, '0');
+        }
+
+        inputIds.forEach(id => {
+          document.getElementById(id).disabled = locked;
+        });
+        ['boxTimeBase', 'boxTimeSep', 'boxTimeEnt'].forEach(id => {
+          document.getElementById(id).classList.toggle('locked-box', locked);
+        });
+
+        // Summary values
+        document.getElementById('resGasCost').textContent = fmtBRL(m.gasCost);
+        document.getElementById('resGasSub').textContent =
+          `Carro ${fmtCompactKm(m.params.kmlCarro)} km / litro • Moto ${fmtCompactKm(m.params.kmlMoto)} km / litro • Gasolina ${fmtBRL(m.gasPrice)} / litro`;
+
+        document.getElementById('resMaintCost').textContent = fmtBRL(m.maintCost);
+        document.getElementById('resMaintSub').textContent =
+          `Considerando ${fmtBRL(m.params.manutCarro)} o km pro carro e ${fmtBRL(m.params.manutMoto)} o km pra moto`;
+
+        document.getElementById('resTotalCost').textContent = fmtBRL(m.totalCost);
+
+        const netEl = document.getElementById('resNetProfit');
+        netEl.textContent = fmtBRL(m.netProfit);
+        netEl.classList.toggle('negative', m.netProfit < 0);
+
+        document.getElementById('resMargin').textContent = `${fmtNum(m.margin, 1)}%`;
+        document.getElementById('resProfitPkg').textContent = fmtBRL(m.profitPerPkg);
+        document.getElementById('resProfitHour').textContent = `${fmtBRL(m.profitPerHour)}/h`;
+        document.getElementById('resTotalTime').textContent = fmtMinutes(m.totalMin);
+        document.getElementById('resTotalKm').textContent =
+          `${fmtNum(m.totalKm, 1)} km (${fmtCompactKm(m.kmCarro)} carro + ${fmtCompactKm(m.kmMoto)} moto)`;
+
+        // Period profit summary
+        renderPeriodSync();
+        const keys = getDaysInPeriod();
+        let pGross = 0, pCost = 0, pNet = 0, pMin = 0, pKmC = 0, pKmM = 0;
+
+        keys.forEach(k => {
+          const dm = computeDayMetrics(ensureDay(k));
+          pGross += dm.gross;
+          pCost += dm.totalCost;
+          pNet += dm.netProfit;
+          pMin += dm.totalMin;
+          pKmC += dm.kmCarro;
+          pKmM += dm.kmMoto;
+        });
+
+        const pMargin = pGross > 0 ? (pNet / pGross) * 100 : 0;
+        const pHour = pMin > 0 ? pNet / (pMin / 60) : 0;
+
+        const pNetEl = document.getElementById('periodNetProfit');
+        pNetEl.textContent = fmtBRL(pNet);
+        pNetEl.classList.toggle('negative', pNet < 0);
+
+        document.getElementById('periodProfitGross').textContent = fmtBRL(pGross);
+        document.getElementById('periodProfitCost').textContent = fmtBRL(pCost);
+        document.getElementById('periodProfitMargin').textContent = `${fmtNum(pMargin, 1)}%`;
+        document.getElementById('periodProfitHour').textContent = `${fmtBRL(pHour)}/h`;
+        document.getElementById('periodProfitTime').textContent = fmtMinutes(pMin);
+        document.getElementById('periodProfitKm').textContent = `${fmtNum(pKmC + pKmM, 1)} km`;
+
+        const listEl = document.getElementById('lucroDaysList');
+        if (!keys.length) {
+          listEl.innerHTML = `<div class="empty-note">Nenhum dia encontrado neste período.</div>`;
+        } else {
+          listEl.innerHTML = keys.map(k => {
+            const d = ensureDay(k);
+            const dm = computeDayMetrics(d);
+            const isSel = k === selectedDate;
+            const lockTag = d.locked ? `<span class="mini-lock-badge">🔒 Travado</span>` : '';
+            return `
+              <button class="day-item ${isSel ? 'selected' : ''}" data-day-key="${k}">
+                <div class="day-left">
+                  <span class="day-dot"></span>
+                  <div>
+                    <div class="day-date-line">${formatDateBR(k)} • ${getWeekdayShort(k)} ${lockTag}</div>
+                    <div class="day-sub">${dm.count} pct • ${fmtNum(dm.totalKm, 1)} km • ${fmtMinutes(dm.totalMin)}</div>
+                  </div>
+                </div>
+                <div class="day-right">
+                  <div class="day-val">${fmtBRL(dm.netProfit)}</div>
+                  <div class="day-action-txt">${fmtNum(dm.margin, 1)}% • ${fmtBRL(dm.profitPerHour)}/h</div>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('.day-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              selectedDate = btn.dataset.dayKey;
+              renderAll();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          });
+        }
+      }
+
+      function renderPeriodSync() {
+        document.getElementById('periodFrom').value = state.period.from || '';
+        document.getElementById('periodTo').value = state.period.to || '';
+        document.getElementById('lucroPeriodFrom').value = state.period.from || '';
+        document.getElementById('lucroPeriodTo').value = state.period.to || '';
+
+        document.querySelectorAll('.preset-pill').forEach(pill => {
+          pill.classList.toggle('active', pill.dataset.preset === state.period.preset);
         });
       }
 
-      // =====================================================================
-      // NAVEGAÇÃO ENTRE TELAS E ABAS
-      // =====================================================================
-      function switchScreen(screen) {
-        activeScreen = screen;
-        const counterScreen = document.getElementById('screenCounter');
-        const profitScreen = document.getElementById('screenProfit');
-        const navCounter = document.getElementById('navCounterBtn');
-        const navProfit = document.getElementById('navProfitBtn');
-
-        if (screen === 'counter') {
-          counterScreen.classList.remove('hidden');
-          profitScreen.classList.add('hidden');
-          navCounter.className = 'h-12 rounded-xl bg-emeraldaccent/15 border border-emeraldaccent/40 text-emeraldaccent flex items-center justify-center gap-2 font-extrabold text-sm transition btn-press';
-          navProfit.className = 'h-12 rounded-xl bg-cardbg border border-cardborder text-txtmuted hover:text-txtmain flex items-center justify-center gap-2 font-bold text-sm transition btn-press';
-        } else {
-          counterScreen.classList.add('hidden');
-          profitScreen.classList.remove('hidden');
-          navProfit.className = 'h-12 rounded-xl bg-emeraldaccent/15 border border-emeraldaccent/40 text-emeraldaccent flex items-center justify-center gap-2 font-extrabold text-sm transition btn-press';
-          navCounter.className = 'h-12 rounded-xl bg-cardbg border border-cardborder text-txtmuted hover:text-txtmain flex items-center justify-center gap-2 font-bold text-sm transition btn-press';
-        }
+      function renderAll(skipLucroInputs = false) {
         renderHeader();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderContador();
+        renderLucro(skipLucroInputs);
       }
 
-      function setCounterSubTab(tab) {
-        activeCounterTab = tab;
-        const periodBtn = document.getElementById('tabPeriodBtn');
-        const logsBtn = document.getElementById('tabLogsBtn');
-        const periodPanel = document.getElementById('tabPeriodPanel');
-        const logsPanel = document.getElementById('tabLogsPanel');
-
-        if (tab === 'period') {
-          periodBtn.classList.add('bg-cardbg', 'text-txtmain', 'shadow-sm');
-          periodBtn.classList.remove('text-txtmuted');
-          logsBtn.classList.remove('bg-cardbg', 'text-txtmain', 'shadow-sm');
-          logsBtn.classList.add('text-txtmuted');
-          periodPanel.classList.remove('hidden');
-          logsPanel.classList.add('hidden');
-        } else {
-          logsBtn.classList.add('bg-cardbg', 'text-txtmain', 'shadow-sm');
-          logsBtn.classList.remove('text-txtmuted');
-          periodBtn.classList.remove('bg-cardbg', 'text-txtmain', 'shadow-sm');
-          periodBtn.classList.add('text-txtmuted');
-          logsPanel.classList.remove('hidden');
-          periodPanel.classList.add('hidden');
-        }
-      }
-
-      // =====================================================================
-      // CÓPIA PARA WHATSAPP (USANDO document.execCommand('copy'))
-      // =====================================================================
-      function copyTextToClipboard(text, successMsg = 'Resumo copiado!') {
+      // ===== COPY HELPERS =====
+      async function copyText(text, okMsg) {
         try {
+          await navigator.clipboard.writeText(text);
+          showToast(okMsg);
+        } catch {
           const ta = document.createElement('textarea');
           ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.top = '-9999px';
-          ta.style.left = '-9999px';
           document.body.appendChild(ta);
           ta.select();
-          ta.setSelectionRange(0, ta.value.length);
-          const ok = document.execCommand('copy');
+          document.execCommand('copy');
           document.body.removeChild(ta);
-          if (ok) {
-            showToast(successMsg);
-            triggerVibrate(20);
+          showToast(okMsg);
+        }
+      }
+
+      function buildDayProfitText(dateKey) {
+        const d = ensureDay(dateKey);
+        const m = computeDayMetrics(d);
+        return [
+          `📦 *Resumo do Dia — ${formatDateBR(dateKey)} (${getWeekdayShort(dateKey)})*${d.locked ? ' 🔒' : ''}`,
+          `• Pacotes: ${m.count} (${fmtBRL(m.params.rate)}/pct)`,
+          `• Ganho Bruto: ${fmtBRL(m.gross)}`,
+          `• Gasolina: ${fmtBRL(m.gasCost)} (R$ ${fmtNum(m.gasPrice, 2)}/L)`,
+          `• Manutenção: ${fmtBRL(m.maintCost)}`,
+          `• Custos Totais: ${fmtBRL(m.totalCost)}`,
+          `• *Lucro Líquido Real: ${fmtBRL(m.netProfit)}*`,
+          `• Margem: ${fmtNum(m.margin, 1)}% | Lucro/pct: ${fmtBRL(m.profitPerPkg)}`,
+          `• Tempo Total: ${fmtMinutes(m.totalMin)} | Ganho/hora: ${fmtBRL(m.profitPerHour)}/h`,
+          `• KM Total: ${fmtNum(m.totalKm, 1)} km (${fmtCompactKm(m.kmCarro)} carro + ${fmtCompactKm(m.kmMoto)} moto)`
+        ].join('\n');
+      }
+
+      function buildPeriodText(includeProfit) {
+        const keys = getDaysInPeriod();
+        let pkg = 0, gross = 0, cost = 0, net = 0, mins = 0, kmC = 0, kmM = 0;
+        const lines = [];
+        keys.slice().reverse().forEach(k => {
+          const d = ensureDay(k);
+          const m = computeDayMetrics(d);
+          pkg += m.count; gross += m.gross; cost += m.totalCost; net += m.netProfit;
+          mins += m.totalMin; kmC += m.kmCarro; kmM += m.kmMoto;
+          if (includeProfit) {
+            lines.push(`• ${formatDateBR(k)} (${getWeekdayShort(k)}): ${m.count} pct | Líq: ${fmtBRL(m.netProfit)} (${fmtNum(m.margin, 1)}%)`);
           } else {
-            showToast('Não foi possível copiar');
+            lines.push(`• ${formatDateBR(k)} (${getWeekdayShort(k)}): ${m.count} pct — ${fmtBRL(m.gross)}`);
           }
-        } catch (_) {
-          showToast('Erro ao copiar resumo');
+        });
+
+        const header = `📊 *Resumo do Período (${formatDateBR(state.period.from)} a ${formatDateBR(state.period.to)})*`;
+        if (!includeProfit) {
+          return [
+            header,
+            ...lines,
+            ``,
+            `Total: *${pkg} pacotes* (${keys.length} dias)`,
+            `Valor Bruto: *${fmtBRL(gross)}*`
+          ].join('\n');
         }
+        const margin = gross > 0 ? (net / gross) * 100 : 0;
+        const gHora = mins > 0 ? net / (mins / 60) : 0;
+        return [
+          header,
+          ...lines,
+          ``,
+          `• Pacotes: ${pkg} (${keys.length} dias)`,
+          `• Faturamento Bruto: ${fmtBRL(gross)}`,
+          `• Custos Totais: ${fmtBRL(cost)}`,
+          `• *Lucro Líquido Real: ${fmtBRL(net)}* (${fmtNum(margin, 1)}%)`,
+          `• Tempo: ${fmtMinutes(mins)} | Média: ${fmtBRL(gHora)}/h`,
+          `• KM Total: ${fmtNum(kmC + kmM, 1)} km (${fmtCompactKm(kmC)} carro + ${fmtCompactKm(kmM)} moto)`
+        ].join('\n');
       }
 
-      function buildCounterSummaryText() {
-        if (activeCounterTab === 'period') {
-          const keys = getCounterFilteredDays().reverse();
-          let total = 0;
-          const lines = keys.map(k => {
-            const c = state.days[k].count;
-            total += c;
-            return `• ${formatBR(k)} (${formatWeekdayBR(k)}): ${c} pct — ${formatCurrency(c * state.unitPrice)}`;
-          });
-          const avg = keys.length ? formatNumberBR(total / keys.length, 1) : '0,0';
-          return [
-            `*RESUMO DE ENTREGAS*`,
-            `Período: ${formatBR(counterFilterStart)} até ${formatBR(counterFilterEnd)}`,
-            ``,
-            ...(lines.length ? lines : ['• Nenhuma entrega no período']),
-            ``,
-            `*Total de pacotes:* ${total}`,
-            `*Dias trabalhados:* ${keys.length} (média ${avg}/dia)`,
-            `*Valor por pacote:* ${formatCurrency(state.unitPrice)}`,
-            `*TOTAL BRUTO:* ${formatCurrency(total * state.unitPrice)}`
-          ].join('\n');
+      // ===== EVENT BINDINGS =====
+      document.getElementById('btnPrevDay').addEventListener('click', () => {
+        selectedDate = addDays(selectedDate, -1);
+        renderAll();
+      });
+
+      document.getElementById('btnNextDay').addEventListener('click', () => {
+        selectedDate = addDays(selectedDate, 1);
+        renderAll();
+      });
+
+      document.getElementById('datePicker').addEventListener('change', (e) => {
+        if (e.target.value) {
+          selectedDate = e.target.value;
+          renderAll();
+        }
+      });
+
+      // Cadeado ao lado da seta
+      document.getElementById('btnToggleLock').addEventListener('click', () => {
+        const day = ensureDay(selectedDate);
+        if (day.locked) {
+          openUnlockModal();
         } else {
-          const day = ensureDayEntry(selectedDate);
-          return [
-            `*RESUMO DO DIA — ${formatBR(selectedDate)} (${formatWeekdayBR(selectedDate)})*`,
-            `• Pacotes entregues: ${day.count}`,
-            `• Valor por pacote: ${formatCurrency(state.unitPrice)}`,
-            `• *Ganho bruto:* ${formatCurrency(day.count * state.unitPrice)}`
-          ].join('\n');
+          lockCurrentDay();
         }
-      }
+      });
 
-      function buildDayProfitSummaryText() {
-        const m = computeDayMetrics(selectedDate);
-        return [
-          `*LUCRO REAL DO DIA — ${formatBR(selectedDate)} (${formatWeekdayBR(selectedDate)})*`,
-          ``,
-          `• *Pacotes entregues:* ${m.count}`,
-          `• *Ganho Bruto:* ${formatCurrency(m.gross)}`,
-          `• *Km Total:* ${formatNumberBR(m.totalKm, 1)} km (${formatNumberCompact(m.fin.kmCar)} km carro + ${formatNumberCompact(m.fin.kmMoto)} km moto)`,
-          `• *Tempo Total:* ${formatMinutesToHM(m.totalMinutes)}`,
-          ``,
-          `• *Gasto Total com Gasolina:* ${formatCurrency(m.gasCost)}`,
-          `  _(Carro ${formatNumberCompact(state.settings.carConsumption)} km/L • Moto ${formatNumberCompact(state.settings.motoConsumption)} km/L • Gasolina ${formatCurrency(m.fin.gasPrice)}/L)_`,
-          `• *Gasto Total com Manutenção:* ${formatCurrency(m.maintCost)}`,
-          `  _(${formatCurrency(state.settings.carMaintPerKm)}/km carro • ${formatCurrency(state.settings.motoMaintPerKm)}/km moto)_`,
-          `• *Gasto Total (Gasolina + Manutenção):* ${formatCurrency(m.totalCost)}`,
-          ``,
-          `*LUCRO LÍQUIDO REAL DO DIA: ${formatCurrency(m.netProfit)}*`,
-          `• Margem líquida: ${formatNumberBR(m.margin, 1)}% | Limpo/pct: ${formatCurrency(m.profitPerPkg)}`,
-          `• Ganho líquido/hora: ${formatCurrency(m.hourlyRate)}/h`
-        ].join('\n');
-      }
+      document.getElementById('btnBannerUnlock').addEventListener('click', openUnlockModal);
+      document.getElementById('btnCancelUnlock').addEventListener('click', () => {
+        document.getElementById('modalUnlock').classList.remove('open');
+      });
+      document.getElementById('btnConfirmUnlock').addEventListener('click', () => {
+        document.getElementById('modalUnlock').classList.remove('open');
+        unlockCurrentDay();
+      });
 
-      function buildPeriodProfitSummaryText() {
-        const keys = getProfitFilteredDays().reverse();
-        let totalPkgs = 0, totalGross = 0, totalGas = 0, totalMaint = 0, totalCost = 0, totalNet = 0, totalKm = 0, totalMin = 0;
+      // Contador buttons
+      document.getElementById('btnAddOne').addEventListener('click', handleAddOne);
+      document.getElementById('btnMinusOne').addEventListener('click', handleMinusOne);
+      document.getElementById('btnUndo').addEventListener('click', handleUndo);
+      document.getElementById('btnQuickAdd').addEventListener('click', handleQuickAdd);
+      document.getElementById('btnQuickSet').addEventListener('click', handleQuickSet);
 
-        const lines = keys.map(k => {
-          const m = computeDayMetrics(k);
-          totalPkgs += m.count;
-          totalGross += m.gross;
-          totalGas += m.gasCost;
-          totalMaint += m.maintCost;
-          totalCost += m.totalCost;
-          totalNet += m.netProfit;
-          totalKm += m.totalKm;
-          totalMin += m.totalMinutes;
-          return `• ${formatBR(k)} (${formatWeekdayBR(k)}): ${m.count} pct | Bruto ${formatCurrency(m.gross)} | Custos ${formatCurrency(m.totalCost)} | *Lucro ${formatCurrency(m.netProfit)}*`;
-        });
+      // Edit rate modal
+      document.getElementById('btnEditRate').addEventListener('click', () => {
+        const day = ensureDay(selectedDate);
+        if (day.locked) return notifyLocked();
+        const curRate = typeof day.rate === 'number' ? day.rate : state.settings.rate;
+        document.getElementById('inModalRate').value = fmtInputDec(curRate);
+        document.getElementById('modalRate').classList.add('open');
+        setTimeout(() => document.getElementById('inModalRate').focus(), 60);
+      });
 
-        const avgHourly = totalMin > 0 ? totalNet / (totalMin / 60) : 0;
+      document.getElementById('btnCancelRate').addEventListener('click', () => {
+        document.getElementById('modalRate').classList.remove('open');
+      });
 
-        return [
-          `*LUCRO REAL DO PERÍODO*`,
-          `Período: ${formatBR(profitFilterStart)} até ${formatBR(profitFilterEnd)}`,
-          ``,
-          ...(lines.length ? lines : ['• Nenhum movimento no período']),
-          ``,
-          `• *Pacotes:* ${totalPkgs} (${keys.length} dias)`,
-          `• *Faturamento Bruto:* ${formatCurrency(totalGross)}`,
-          `• *Gasto com Gasolina:* ${formatCurrency(totalGas)}`,
-          `• *Gasto com Manutenção:* ${formatCurrency(totalMaint)}`,
-          `• *Custos Combinados:* ${formatCurrency(totalCost)}`,
-          `• *Km Total:* ${formatNumberBR(totalKm, 1)} km | *Tempo:* ${formatMinutesToHM(totalMin)}`,
-          `• *Ganho Médio/Hora:* ${formatCurrency(avgHourly)}/h`,
-          ``,
-          `*LUCRO LÍQUIDO REAL DO PERÍODO: ${formatCurrency(totalNet)}*`
-        ].join('\n');
-      }
+      document.getElementById('btnSaveRate').addEventListener('click', () => {
+        const val = parseDecimal(document.getElementById('inModalRate').value, -1);
+        if (val < 0) return showToast('Valor inválido.');
+        const day = ensureDay(selectedDate);
+        day.rate = val;
+        state.settings.rate = val;
+        saveState();
+        document.getElementById('modalRate').classList.remove('open');
+        renderAll();
+        showToast(`Valor atualizado para ${fmtBRL(val)}/pacote.`);
+      });
 
-      // =====================================================================
-      // TOAST
-      // =====================================================================
-      function showToast(message) {
-        const toast = document.getElementById('toast');
-        document.getElementById('toastMessage').textContent = message;
-        toast.classList.remove('opacity-0', 'translate-y-2');
-        toast.classList.add('opacity-100', 'translate-y-0');
+      // Sub-tabs
+      document.getElementById('subTabPeriodoBtn').addEventListener('click', () => {
+        activeSubTab = 'periodo';
+        document.getElementById('subTabPeriodoBtn').classList.add('active');
+        document.getElementById('subTabLogsBtn').classList.remove('active');
+        document.getElementById('subViewPeriodo').style.display = 'block';
+        document.getElementById('subViewLogs').style.display = 'none';
+      });
 
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-2');
-          toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 2200);
-      }
+      document.getElementById('subTabLogsBtn').addEventListener('click', () => {
+        activeSubTab = 'logs';
+        document.getElementById('subTabLogsBtn').classList.add('active');
+        document.getElementById('subTabPeriodoBtn').classList.remove('active');
+        document.getElementById('subViewLogs').style.display = 'block';
+        document.getElementById('subViewPeriodo').style.display = 'none';
+      });
 
-      // =====================================================================
-      // EVENT LISTENERS
-      // =====================================================================
-      function bindEvents() {
-        // Navegação inferior
-        document.getElementById('navCounterBtn').addEventListener('click', () => switchScreen('counter'));
-        document.getElementById('navProfitBtn').addEventListener('click', () => switchScreen('profit'));
-
-        // Cabeçalho: Data
-        document.getElementById('btnPrevDay').addEventListener('click', () => {
-          selectedDate = shiftDateKey(selectedDate, -1);
+      // Period presets & date inputs
+      document.querySelectorAll('.preset-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.preset;
+          const range = computePresetRange(preset, selectedDate);
+          state.period = { preset, from: range.from, to: range.to };
+          saveState();
           renderAll();
         });
-        document.getElementById('btnNextDay').addEventListener('click', () => {
-          selectedDate = shiftDateKey(selectedDate, 1);
-          renderAll();
-        });
+      });
 
-        const datePickerInput = document.getElementById('datePickerInput');
-        datePickerInput.addEventListener('change', (e) => {
-          if (e.target.value) {
-            selectedDate = e.target.value;
-            renderAll();
-          }
+      function onPeriodRangeChange(fromVal, toVal) {
+        state.period = { preset: 'custom', from: fromVal, to: toVal };
+        saveState();
+        renderAll();
+      }
+
+      document.getElementById('periodFrom').addEventListener('change', (e) => {
+        onPeriodRangeChange(e.target.value, document.getElementById('periodTo').value);
+      });
+      document.getElementById('periodTo').addEventListener('change', (e) => {
+        onPeriodRangeChange(document.getElementById('periodFrom').value, e.target.value);
+      });
+      document.getElementById('lucroPeriodFrom').addEventListener('change', (e) => {
+        onPeriodRangeChange(e.target.value, document.getElementById('lucroPeriodTo').value);
+      });
+      document.getElementById('lucroPeriodTo').addEventListener('change', (e) => {
+        onPeriodRangeChange(document.getElementById('lucroPeriodFrom').value, e.target.value);
+      });
+
+      // Clear day
+      document.getElementById('btnClearDay').addEventListener('click', () => {
+        const day = ensureDay(selectedDate);
+        if (day.locked) return notifyLocked();
+        document.getElementById('modalClearText').textContent =
+          `Isso vai zerar os pacotes e lançamentos do dia ${formatDateBR(selectedDate)}. Deseja continuar?`;
+        document.getElementById('modalClear').classList.add('open');
+      });
+
+      document.getElementById('btnCancelClear').addEventListener('click', () => {
+        document.getElementById('modalClear').classList.remove('open');
+      });
+
+      document.getElementById('btnConfirmClear').addEventListener('click', () => {
+        const day = ensureDay(selectedDate);
+        day.count = 0;
+        day.logs = [];
+        saveState();
+        document.getElementById('modalClear').classList.remove('open');
+        renderAll();
+        showToast('Registros do dia zerados.');
+      });
+
+      // Copy buttons
+      document.getElementById('btnCopySummary').addEventListener('click', () => {
+        copyText(buildPeriodText(false), 'Resumo do período copiado!');
+      });
+      document.getElementById('btnCopyDayProfit').addEventListener('click', () => {
+        copyText(buildDayProfitText(selectedDate), 'Resumo do dia copiado!');
+      });
+      document.getElementById('btnCopyPeriodProfit').addEventListener('click', () => {
+        copyText(buildPeriodText(true), 'Resumo de lucro do período copiado!');
+      });
+
+      // Lucro live inputs
+      function bindProfitInput(id, field, isInt = false, maxVal = null) {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          const day = ensureDay(selectedDate);
+          if (day.locked) return notifyLocked();
+          let val = isInt ? (parseInt(el.value, 10) || 0) : parseDecimal(el.value, 0);
+          if (val < 0) val = 0;
+          if (maxVal !== null && val > maxVal) val = maxVal;
+          day.profit[field] = val;
+          saveState();
+          renderLucro(true);
         });
-        document.getElementById('btnDatePill').addEventListener('click', () => {
+      }
+
+      bindProfitInput('inGasPrice', 'gasPrice', false);
+      bindProfitInput('inKmCarro', 'kmCarro', false);
+      bindProfitInput('inKmMoto', 'kmMoto', false);
+      bindProfitInput('inBaseH', 'baseH', true, 24);
+      bindProfitInput('inBaseM', 'baseM', true, 59);
+      bindProfitInput('inSepH', 'sepH', true, 24);
+      bindProfitInput('inSepM', 'sepM', true, 59);
+      bindProfitInput('inEntH', 'entH', true, 24);
+      bindProfitInput('inEntM', 'entM', true, 59);
+
+      // Settings modal
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        document.getElementById('cfgKmlCarro').value = fmtInputDec(state.settings.kmlCarro);
+        document.getElementById('cfgKmlMoto').value = fmtInputDec(state.settings.kmlMoto);
+        document.getElementById('cfgManutCarro').value = fmtInputDec(state.settings.manutCarro);
+        document.getElementById('cfgManutMoto').value = fmtInputDec(state.settings.manutMoto);
+        document.getElementById('cfgDefaultGas').value = fmtInputDec(state.settings.defaultGas);
+        document.getElementById('modalSettings').classList.add('open');
+      });
+
+      document.getElementById('btnCancelSettings').addEventListener('click', () => {
+        document.getElementById('modalSettings').classList.remove('open');
+      });
+
+      document.getElementById('btnSaveSettings').addEventListener('click', () => {
+        const kmlC = parseDecimal(document.getElementById('cfgKmlCarro').value, state.settings.kmlCarro);
+        const kmlM = parseDecimal(document.getElementById('cfgKmlMoto').value, state.settings.kmlMoto);
+        const manC = parseDecimal(document.getElementById('cfgManutCarro').value, state.settings.manutCarro);
+        const manM = parseDecimal(document.getElementById('cfgManutMoto').value, state.settings.manutMoto);
+        const defG = parseDecimal(document.getElementById('cfgDefaultGas').value, state.settings.defaultGas);
+
+        state.settings = {
+          ...state.settings,
+          kmlCarro: kmlC > 0 ? kmlC : 9.5,
+          kmlMoto: kmlM > 0 ? kmlM : 35,
+          manutCarro: manC >= 0 ? manC : 0.30,
+          manutMoto: manM >= 0 ? manM : 0.14,
+          defaultGas: defG > 0 ? defG : 5.99
+        };
+        saveState();
+        document.getElementById('modalSettings').classList.remove('open');
+        renderAll();
+        showToast('Médias atualizadas!');
+      });
+
+      // Backup Export / Import
+      document.getElementById('btnExportBackup').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-contador-${getTodayKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup baixado!');
+      });
+
+      document.getElementById('btnImportBackup').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
           try {
-            if (typeof datePickerInput.showPicker === 'function') datePickerInput.showPicker();
-            else { datePickerInput.focus(); datePickerInput.click(); }
-          } catch (_) { datePickerInput.focus(); }
-        });
-        document.getElementById('btnGoToToday').addEventListener('click', () => {
-          selectedDate = getLocalDateKey(new Date());
-          renderAll();
-        });
-
-        // Controles da Tela Contador
-        document.getElementById('btnAddOne').addEventListener('click', () => addDeliveries(1, false));
-        document.getElementById('btnSubOne').addEventListener('click', subtractOne);
-        document.getElementById('btnUndo').addEventListener('click', undoLast);
-
-        const quickInput = document.getElementById('quickQtyInput');
-        document.getElementById('btnQuickAdd').addEventListener('click', () => {
-          const val = parseInt(quickInput.value, 10);
-          if (isNaN(val) || val <= 0) {
-            showToast('Digite um número maior que 0');
-            quickInput.focus();
-            return;
+            const imported = JSON.parse(reader.result);
+            if (!imported || !imported.days) throw new Error('invalid');
+            state = {
+              settings: { ...DEFAULT_SETTINGS, ...(imported.settings || {}) },
+              days: imported.days,
+              period: imported.period || state.period
+            };
+            saveState();
+            document.getElementById('modalSettings').classList.remove('open');
+            renderAll();
+            showToast('Backup importado com sucesso!');
+          } catch {
+            showToast('Arquivo de backup inválido.');
           }
-          addDeliveries(val, true);
-          quickInput.value = '';
-          quickInput.blur();
-          showToast(`+${val} pacotes somados!`);
-        });
-        document.getElementById('btnQuickSet').addEventListener('click', () => {
-          const val = parseInt(quickInput.value, 10);
-          if (isNaN(val) || val < 0) {
-            showToast('Digite um número válido (0 ou mais)');
-            quickInput.focus();
-            return;
-          }
-          setExactCount(val);
-          quickInput.value = '';
-          quickInput.blur();
-        });
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
 
-        // Sub-abas do Contador
-        document.getElementById('tabPeriodBtn').addEventListener('click', () => setCounterSubTab('period'));
-        document.getElementById('tabLogsBtn').addEventListener('click', () => setCounterSubTab('logs'));
+      // Bottom navigation
+      document.getElementById('navContador').addEventListener('click', () => {
+        activeTab = 'contador';
+        document.getElementById('navContador').classList.add('active');
+        document.getElementById('navLucro').classList.remove('active');
+        document.getElementById('tabContador').classList.add('active');
+        document.getElementById('tabLucro').classList.remove('active');
+        renderHeader();
+        window.scrollTo({ top: 0 });
+      });
 
-        // Filtros do Contador
-        document.querySelectorAll('.counter-preset-chip').forEach(btn => {
-          btn.addEventListener('click', () => applyCounterPreset(btn.dataset.counterPreset));
-        });
-        document.getElementById('filterStartDate').addEventListener('change', (e) => {
-          counterFilterStart = e.target.value;
-          counterPreset = 'custom';
-          renderCounterPeriodSection();
-        });
-        document.getElementById('filterEndDate').addEventListener('change', (e) => {
-          counterFilterEnd = e.target.value;
-          counterPreset = 'custom';
-          renderCounterPeriodSection();
-        });
+      document.getElementById('navLucro').addEventListener('click', () => {
+        activeTab = 'lucro';
+        document.getElementById('navLucro').classList.add('active');
+        document.getElementById('navContador').classList.remove('active');
+        document.getElementById('tabLucro').classList.add('active');
+        document.getElementById('tabContador').classList.remove('active');
+        renderAll();
+        window.scrollTo({ top: 0 });
+      });
 
-        // Copiar Resumo (Contador)
-        document.getElementById('btnCopySummary').addEventListener('click', () => {
-          copyTextToClipboard(buildCounterSummaryText(), 'Resumo copiado!');
+      // Close modals on backdrop click
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
         });
+      });
 
-        // Inputs da Tela Lucro (salvamento automático em tempo real)
-        const profitInputIds = [
-          'inputGasPrice', 'inputKmCar', 'inputKmMoto',
-          'inputTimeBaseH', 'inputTimeBaseM',
-          'inputTimeSepH', 'inputTimeSepM',
-          'inputTimeDelH', 'inputTimeDelM'
-        ];
-        profitInputIds.forEach(id => {
-          document.getElementById(id).addEventListener('input', saveFinanceFromInputs);
-        });
-
-        // Filtros da Tela Lucro
-        document.querySelectorAll('.profit-preset-chip').forEach(btn => {
-          btn.addEventListener('click', () => applyProfitPreset(btn.dataset.profitPreset));
-        });
-        document.getElementById('profitFilterStart').addEventListener('change', (e) => {
-          profitFilterStart = e.target.value;
-          profitPreset = 'custom';
-          renderProfitPeriodSection();
-        });
-        document.getElementById('profitFilterEnd').addEventListener('change', (e) => {
-          profitFilterEnd = e.target.value;
-          profitPreset = 'custom';
-          renderProfitPeriodSection();
-        });
-
-        // Copiar Resumos da Tela Lucro
-        document.getElementById('btnCopyDayProfit').addEventListener('click', () => {
-          copyTextToClipboard(buildDayProfitSummaryText(), 'Resumo do dia copiado!');
-        });
-        document.getElementById('btnCopyPeriodProfit').addEventListener('click', () => {
-          copyTextToClipboard(buildPeriodProfitSummaryText(), 'Resumo do período copiado!');
-        });
-
-        // Modal: Preço por pacote
-        const priceModal = document.getElementById('priceModal');
-        const priceInput = document.getElementById('priceModalInput');
-        document.getElementById('btnEditPrice').addEventListener('click', () => {
-          priceInput.value = formatNumberBR(state.unitPrice, 2);
-          priceModal.classList.remove('hidden');
-          setTimeout(() => priceInput.focus(), 50);
-        });
-        document.getElementById('btnCancelPrice').addEventListener('click', () => priceModal.classList.add('hidden'));
-        document.getElementById('btnSavePrice').addEventListener('click', () => {
-          const val = parseLocaleFloat(priceInput.value);
-          if (val < 0) { showToast('Informe um valor válido'); return; }
-          state.unitPrice = Math.round(val * 100) / 100;
-          saveState();
-          priceModal.classList.add('hidden');
-          renderAll();
-          showToast(`Valor atualizado: ${formatCurrency(state.unitPrice)}`);
-        });
-
-        // Modal: Configurar médias
-        const settingsModal = document.getElementById('settingsModal');
-        document.getElementById('btnOpenSettingsModal').addEventListener('click', () => {
-          document.getElementById('setCarCons').value = formatNumberCompact(state.settings.carConsumption);
-          document.getElementById('setMotoCons').value = formatNumberCompact(state.settings.motoConsumption);
-          document.getElementById('setCarMaint').value = formatNumberBR(state.settings.carMaintPerKm, 2);
-          document.getElementById('setMotoMaint').value = formatNumberBR(state.settings.motoMaintPerKm, 2);
-          settingsModal.classList.remove('hidden');
-        });
-        document.getElementById('btnCancelSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
-        document.getElementById('btnSaveSettings').addEventListener('click', () => {
-          const carC = parseLocaleFloat(document.getElementById('setCarCons').value);
-          const motoC = parseLocaleFloat(document.getElementById('setMotoCons').value);
-          const carM = parseLocaleFloat(document.getElementById('setCarMaint').value);
-          const motoM = parseLocaleFloat(document.getElementById('setMotoMaint').value);
-
-          if (carC <= 0 || motoC <= 0) {
-            showToast('Consumo precisa ser maior que 0');
-            return;
-          }
-          state.settings.carConsumption = carC;
-          state.settings.motoConsumption = motoC;
-          state.settings.carMaintPerKm = carM;
-          state.settings.motoMaintPerKm = motoM;
-          saveState();
-          settingsModal.classList.add('hidden');
-          renderProfitSummaryOnly();
-          renderProfitPeriodSection();
-          showToast('Médias atualizadas!');
-        });
-
-        // Modal: Limpar
-        const clearModal = document.getElementById('clearModal');
-        document.getElementById('btnOpenClearModal').addEventListener('click', () => {
-          document.getElementById('clearDayLabel').textContent = formatBR(selectedDate);
-          clearModal.classList.remove('hidden');
-        });
-        document.getElementById('btnCancelClear').addEventListener('click', () => clearModal.classList.add('hidden'));
-        document.getElementById('btnClearSelectedDay').addEventListener('click', () => {
-          delete state.days[selectedDate];
-          saveState();
-          clearModal.classList.add('hidden');
-          renderAll();
-          showToast(`Dia ${formatBR(selectedDate)} zerado`);
-        });
-        document.getElementById('btnClearAllHistory').addEventListener('click', () => {
-          state.days = {};
-          saveState();
-          clearModal.classList.add('hidden');
-          renderAll();
-          showToast('Todo o histórico foi apagado');
-        });
-
-        // Fecha modais ao clicar no fundo escuro
-        [priceModal, settingsModal, clearModal].forEach(modal => {
-          modal.addEventListener('click', (e) => {
-            if (e.target === modal) modal.classList.add('hidden');
-          });
-        });
-      }
-
-      // =====================================================================
-      // INICIALIZAÇÃO
-      // =====================================================================
-      loadState();
-      bindEvents();
-
-      const defaultPreset = new Date().getDate() <= 15 ? 'q1' : 'q2';
-      applyCounterPreset(defaultPreset);
-      applyProfitPreset(defaultPreset);
+      // Init
+      initPeriod();
+      saveState();
       renderAll();
     })();
   </script>
