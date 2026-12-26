@@ -23,6 +23,9 @@
       --amber: #f59e0b;
       --amber-bg: rgba(245, 158, 11, 0.14);
       --amber-border: rgba(245, 158, 11, 0.45);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.12);
+      --blue-border: rgba(56, 189, 248, 0.35);
       --red: #ef4444;
       --red-soft: #f87171;
       --red-bg: rgba(239, 68, 68, 0.10);
@@ -112,6 +115,11 @@
       flex-shrink: 0;
     }
 
+    .brand-dot.amber {
+      background: var(--amber);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+    }
+
     .brand-title {
       font-size: 13.5px;
       font-weight: 800;
@@ -152,7 +160,6 @@
       height: 16px;
     }
 
-    /* Lock button right next to date arrow */
     .lock-btn {
       width: 34px;
       height: 34px;
@@ -578,6 +585,12 @@
       color: var(--green);
     }
 
+    #custosPresets .preset-pill.active {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
     .range-label {
       display: block;
       font-size: 10.5px;
@@ -674,6 +687,11 @@
       border-color: var(--green-border);
     }
 
+    .day-item.selected-amber {
+      background: rgba(245, 158, 11, 0.10);
+      border-color: var(--amber-border);
+    }
+
     .day-left {
       display: flex;
       align-items: center;
@@ -690,6 +708,10 @@
 
     .day-item.selected .day-dot {
       background: var(--green);
+    }
+
+    .day-item.selected-amber .day-dot {
+      background: var(--amber);
     }
 
     .day-date-line {
@@ -714,6 +736,10 @@
       font-size: 14px;
       font-weight: 800;
       color: var(--green);
+    }
+
+    .day-val.amber {
+      color: var(--amber);
     }
 
     .day-action-txt {
@@ -792,7 +818,7 @@
       color: var(--red-soft);
     }
 
-    /* ===== LUCRO TAB ===== */
+    /* ===== LUCRO & CUSTOS TABS ===== */
     .lucro-top-card {
       display: flex;
       align-items: center;
@@ -923,6 +949,15 @@
       text-align: center;
     }
 
+    .cost-hero {
+      margin: 14px 0 12px;
+      padding: 16px 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0.04) 100%);
+      border: 1px solid var(--amber-border);
+      text-align: center;
+    }
+
     .profit-hero-label {
       font-size: 11px;
       font-weight: 700;
@@ -938,6 +973,10 @@
       line-height: 1.1;
       margin-top: 6px;
       letter-spacing: -0.02em;
+    }
+
+    .profit-hero-val.amber {
+      color: var(--amber);
     }
 
     .profit-hero-val.negative {
@@ -969,6 +1008,94 @@
       color: var(--green);
     }
 
+    .kpi-val.amber {
+      color: var(--amber);
+    }
+
+    /* ===== CUSTOS BREAKDOWN LIST ===== */
+    .cost-breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .cost-item-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cost-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cost-badge-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .cost-badge-icon.fuel-car {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .cost-badge-icon.fuel-moto {
+      background: rgba(251, 146, 60, 0.12);
+      border-color: rgba(251, 146, 60, 0.35);
+    }
+
+    .cost-badge-icon.maint-car {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+    }
+
+    .cost-badge-icon.maint-moto {
+      background: rgba(18, 199, 128, 0.12);
+      border-color: var(--green-border);
+    }
+
+    .cost-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .cost-item-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cost-item-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--amber);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cost-item-val.maint {
+      color: var(--blue);
+    }
+
     .copy-day-btn {
       width: 100%;
       margin-top: 12px;
@@ -987,7 +1114,13 @@
       gap: 8px;
     }
 
-    /* ===== BOTTOM NAV ===== */
+    .copy-day-btn.amber-btn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+
+    /* ===== BOTTOM NAV (3 BUTTONS) ===== */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -998,35 +1131,42 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
     }
 
     .bottom-nav-inner {
       max-width: 520px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
     .nav-btn {
-      padding: 11px 12px;
+      padding: 11px 6px;
       border-radius: var(--radius-md);
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
     }
 
     .nav-btn.active {
       background: rgba(18, 199, 128, 0.14);
       border-color: var(--green-border);
       color: var(--green);
+    }
+
+    .nav-btn.active-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber);
     }
 
     .tab-view {
@@ -1180,7 +1320,7 @@
     <header class="top-header">
       <div class="header-row-1">
         <div class="brand">
-          <span class="brand-dot"></span>
+          <span class="brand-dot" id="brandDot"></span>
           <span class="brand-title" id="headerTitle">CONTADOR DE ENTREGAS</span>
         </div>
 
@@ -1520,18 +1660,122 @@
         </button>
       </div>
     </main>
+
+    <!-- ================= TAB 3: CUSTOS ================= -->
+    <main id="tabCustos" class="tab-view">
+      <div class="card">
+        <div class="label-muted" style="margin-bottom: 10px;">CUSTO POR PERÍODO / QUINZENA</div>
+
+        <div class="preset-row" id="custosPresets">
+          <button class="preset-pill" data-preset="q1">1ª Quinzena (01–15)</button>
+          <button class="preset-pill" data-preset="q2">2ª Quinzena (16–fim)</button>
+          <button class="preset-pill" data-preset="month">Mês Atual</button>
+          <button class="preset-pill" data-preset="all">Tudo</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="range-label" for="custosPeriodFrom">DE</label>
+            <input type="date" id="custosPeriodFrom" class="date-field" />
+          </div>
+          <div>
+            <label class="range-label" for="custosPeriodTo">ATÉ</label>
+            <input type="date" id="custosPeriodTo" class="date-field" />
+          </div>
+        </div>
+
+        <div class="cost-hero">
+          <div class="profit-hero-label">CUSTO TOTAL NO PERÍODO</div>
+          <div class="profit-hero-val amber" id="custosTotalPeriod">R$ 0,00</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
+            Bruto: <strong style="color: var(--text);" id="custosPeriodGross">R$ 0,00</strong> • Lucro: <strong style="color: var(--green);" id="custosPeriodNet">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <!-- 4 LINHAS DETALHADAS PARA REPOSIÇÃO E CAIXINHA -->
+        <div class="cost-breakdown-list">
+          <div class="cost-item-card">
+            <div class="cost-item-left">
+              <div class="cost-badge-icon fuel-car">🚗</div>
+              <div>
+                <div class="cost-item-title">Custo total com gasolina carro</div>
+                <div class="cost-item-sub" id="custosGasCarroSub">0,0 km • ~0,0 L para repor</div>
+              </div>
+            </div>
+            <div class="cost-item-val" id="custosGasCarroVal">R$ 0,00</div>
+          </div>
+
+          <div class="cost-item-card">
+            <div class="cost-item-left">
+              <div class="cost-badge-icon fuel-moto">🏍️</div>
+              <div>
+                <div class="cost-item-title">Custo total com gasolina moto</div>
+                <div class="cost-item-sub" id="custosGasMotoSub">0,0 km • ~0,0 L para repor</div>
+              </div>
+            </div>
+            <div class="cost-item-val" id="custosGasMotoVal">R$ 0,00</div>
+          </div>
+
+          <div class="cost-item-card">
+            <div class="cost-item-left">
+              <div class="cost-badge-icon maint-car">🔧</div>
+              <div>
+                <div class="cost-item-title">Custo total com manutenção carro</div>
+                <div class="cost-item-sub" id="custosMaintCarroSub">Caixinha carro • 0,0 km</div>
+              </div>
+            </div>
+            <div class="cost-item-val maint" id="custosMaintCarroVal">R$ 0,00</div>
+          </div>
+
+          <div class="cost-item-card">
+            <div class="cost-item-left">
+              <div class="cost-badge-icon maint-moto">🛠️</div>
+              <div>
+                <div class="cost-item-title">Custo total com manutenção moto</div>
+                <div class="cost-item-sub" id="custosMaintMotoSub">Caixinha moto • 0,0 km</div>
+              </div>
+            </div>
+            <div class="cost-item-val maint" id="custosMaintMotoVal">R$ 0,00</div>
+          </div>
+        </div>
+
+        <!-- RESUMO RÁPIDO PARA TRANSFERÊNCIA / CAIXINHA -->
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div class="kpi-box">
+            <div class="kpi-label">TOTAL GASOLINA</div>
+            <div class="kpi-val amber" id="custosSumGas">R$ 0,00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">CAIXINHA MANUTENÇÃO</div>
+            <div class="kpi-val" style="color: var(--blue);" id="custosSumMaint">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="label-muted" style="margin-top: 12px;">DIAS NO PERÍODO</div>
+        <div class="days-list" id="custosDaysList"></div>
+
+        <button class="copy-day-btn amber-btn" id="btnCopyPeriodCosts">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>COPIAR RESUMO DE CUSTOS</span>
+        </button>
+      </div>
+    </main>
   </div>
 
-  <!-- FIXED BOTTOM NAV -->
+  <!-- FIXED BOTTOM NAV (3 ABAS) -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button class="nav-btn active" id="navContador">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
         <span>Contador</span>
       </button>
       <button class="nav-btn" id="navLucro">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
         <span>Lucro</span>
+      </button>
+      <button class="nav-btn" id="navCustos">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Custos</span>
       </button>
     </div>
   </nav>
@@ -1620,12 +1864,13 @@
 
   <script>
     (function () {
+      // MESMA CHAVE DA VERSÃO ANTERIOR PARA MANTER 100% DOS SEUS DADOS INTACTOS!
       const STORAGE_KEY = 'lx_contador_entregas_v2';
 
       const ICON_UNLOCKED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
       const ICON_LOCKED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
 
-      // Dados verificados dos 3 dias (usados como seed apenas se ainda não existirem no armazenamento)
+      // Seed de segurança usado SOMENTE se ainda não houver dados salvos no navegador
       const VERIFIED_SEED_DAYS = {
         '2026-12-18': {
           count: 49,
@@ -1641,8 +1886,8 @@
             sepH: 1, sepM: 0,
             entH: 5, entM: 20
           },
-          locked: false,
-          snapshot: null
+          locked: true,
+          snapshot: { rate: 2.30, kmlCarro: 9.5, kmlMoto: 35, manutCarro: 0.30, manutMoto: 0.14 }
         },
         '2026-12-20': {
           count: 49,
@@ -1658,8 +1903,8 @@
             sepH: 1, sepM: 0,
             entH: 3, entM: 0
           },
-          locked: false,
-          snapshot: null
+          locked: true,
+          snapshot: { rate: 2.30, kmlCarro: 9.5, kmlMoto: 35, manutCarro: 0.30, manutMoto: 0.14 }
         },
         '2026-12-21': {
           count: 74,
@@ -1675,8 +1920,25 @@
             sepH: 1, sepM: 0,
             entH: 5, entM: 30
           },
-          locked: false,
-          snapshot: null
+          locked: true,
+          snapshot: { rate: 2.30, kmlCarro: 9.5, kmlMoto: 35, manutCarro: 0.30, manutMoto: 0.14 }
+        },
+        '2026-12-23': {
+          count: 87,
+          rate: 2.30,
+          logs: [
+            { id: 1766520001, delta: 87, totalAfter: 87, label: 'Definido: 87 pacotes', time: '20:00' }
+          ],
+          profit: {
+            gasPrice: 5.99,
+            kmCarro: 32,
+            kmMoto: 79,
+            baseH: 1, baseM: 0,
+            sepH: 1, sepM: 0,
+            entH: 6, entM: 30
+          },
+          locked: true,
+          snapshot: { rate: 2.30, kmlCarro: 9.5, kmlMoto: 35, manutCarro: 0.30, manutMoto: 0.14 }
         }
       };
 
@@ -1796,7 +2058,6 @@
             try { parsed = JSON.parse(raw); } catch { continue; }
             if (!parsed || typeof parsed !== 'object') continue;
 
-            // Check if parsed itself or nested object holds YYYY-MM-DD keys
             const containers = [parsed];
             if (parsed.days && typeof parsed.days === 'object') containers.push(parsed.days);
             if (parsed.records && typeof parsed.records === 'object') containers.push(parsed.records);
@@ -1814,7 +2075,6 @@
                 if (typeof val === 'number') {
                   if (val > 0 && target.count === 0) target.count = Math.round(val);
                 } else if (Array.isArray(val)) {
-                  // Array of delivery events
                   const sum = val.reduce((acc, item) => {
                     if (typeof item === 'number') return acc + item;
                     if (item && typeof item === 'object') return acc + (Number(item.qty || item.delta || item.count || 1));
@@ -1865,10 +2125,8 @@
           period: { preset: 'q2', from: '', to: '' }
         };
 
-        // First scan any previous version data in localStorage
         scanLegacyLocalStorage(fresh);
 
-        // Ensure the 3 verified days exist if not already populated
         for (const dk of Object.keys(VERIFIED_SEED_DAYS)) {
           if (!fresh.days[dk] || (fresh.days[dk].count === 0 && fresh.days[dk].profit.kmCarro === 0)) {
             fresh.days[dk] = JSON.parse(JSON.stringify(VERIFIED_SEED_DAYS[dk]));
@@ -1927,9 +2185,16 @@
         const kmMoto = Math.max(0, parseDecimal(p.kmMoto, 0));
         const totalKm = kmCarro + kmMoto;
 
-        const gasCost = (params.kmlCarro > 0 ? (kmCarro / params.kmlCarro) : 0) * gasPrice
-                      + (params.kmlMoto > 0 ? (kmMoto / params.kmlMoto) : 0) * gasPrice;
-        const maintCost = kmCarro * params.manutCarro + kmMoto * params.manutMoto;
+        const litrosCarro = params.kmlCarro > 0 ? (kmCarro / params.kmlCarro) : 0;
+        const litrosMoto = params.kmlMoto > 0 ? (kmMoto / params.kmlMoto) : 0;
+        const gasCarroCost = litrosCarro * gasPrice;
+        const gasMotoCost = litrosMoto * gasPrice;
+        const gasCost = gasCarroCost + gasMotoCost;
+
+        const maintCarroCost = kmCarro * params.manutCarro;
+        const maintMotoCost = kmMoto * params.manutMoto;
+        const maintCost = maintCarroCost + maintMotoCost;
+
         const totalCost = gasCost + maintCost;
         const netProfit = gross - totalCost;
         const margin = gross > 0 ? (netProfit / gross) * 100 : 0;
@@ -1943,7 +2208,9 @@
 
         return {
           params, count, gross, gasPrice, kmCarro, kmMoto, totalKm,
-          gasCost, maintCost, totalCost, netProfit, margin,
+          litrosCarro, litrosMoto, gasCarroCost, gasMotoCost, gasCost,
+          maintCarroCost, maintMotoCost, maintCost,
+          totalCost, netProfit, margin,
           profitPerPkg, totalMin, profitPerHour
         };
       }
@@ -1952,7 +2219,7 @@
       function computePresetRange(preset, refDateKey) {
         const ref = parseDateKey(refDateKey || getTodayKey());
         const y = ref.getFullYear();
-        const m = ref.getMonth(); // 0-indexed
+        const m = ref.getMonth();
         const mm = String(m + 1).padStart(2, '0');
         const lastDay = new Date(y, m + 1, 0).getDate();
         const ddLast = String(lastDay).padStart(2, '0');
@@ -1961,7 +2228,6 @@
         if (preset === 'q2') return { from: `${y}-${mm}-16`, to: `${y}-${mm}-${ddLast}` };
         if (preset === 'month') return { from: `${y}-${mm}-01`, to: `${y}-${mm}-${ddLast}` };
 
-        // 'all'
         const keys = Object.keys(state.days).filter(k => {
           const d = state.days[k];
           return (d.count > 0) || (d.profit && (d.profit.kmCarro > 0 || d.profit.kmMoto > 0));
@@ -2120,8 +2386,14 @@
         const locked = !!day.locked;
         const today = getTodayKey();
 
-        document.getElementById('headerTitle').textContent =
-          activeTab === 'contador' ? 'CONTADOR DE ENTREGAS' : 'LUCRO REAL';
+        const titles = {
+          contador: 'CONTADOR DE ENTREGAS',
+          lucro: 'LUCRO REAL',
+          custos: 'CUSTOS'
+        };
+        document.getElementById('headerTitle').textContent = titles[activeTab] || 'CONTADOR DE ENTREGAS';
+        document.getElementById('brandDot').classList.toggle('amber', activeTab === 'custos');
+
         document.getElementById('dateDisplay').textContent = formatDateBR(selectedDate);
         document.getElementById('datePicker').value = selectedDate;
 
@@ -2130,7 +2402,6 @@
         lockBtn.classList.toggle('is-locked', locked);
         lockBtn.title = locked ? 'Dia bloqueado — toque para desbloquear' : 'Toque para bloquear este dia';
 
-        // Header row 2 (lock badge + Ir para hoje)
         const row2 = document.getElementById('headerRow2');
         let html = '';
         if (locked) {
@@ -2149,7 +2420,8 @@
           });
         }
 
-        document.getElementById('lockBanner').classList.toggle('visible', locked);
+        // Mostrar banner de bloqueio nas abas de edição (Contador e Lucro)
+        document.getElementById('lockBanner').classList.toggle('visible', locked && activeTab !== 'custos');
       }
 
       function renderContador() {
@@ -2162,7 +2434,6 @@
         document.getElementById('rateLabel').textContent = fmtBRL(m.params.rate);
         document.getElementById('dayGrossVal').textContent = fmtBRL(m.gross);
 
-        // Lock states on Contador controls
         const btnEditRate = document.getElementById('btnEditRate');
         btnEditRate.classList.toggle('locked-control', locked);
 
@@ -2181,10 +2452,8 @@
         document.getElementById('btnQuickSet').classList.toggle('locked-control', locked);
         document.getElementById('btnClearDay').classList.toggle('locked-control', locked);
 
-        // Logs count
         document.getElementById('subTabLogsBtn').textContent = `Registros do Dia (${day.logs.length})`;
 
-        // Render Logs sub-tab
         const logsEl = document.getElementById('dayLogsList');
         if (!day.logs.length) {
           logsEl.innerHTML = `<div class="empty-note">Nenhum lançamento registrado neste dia.</div>`;
@@ -2213,7 +2482,6 @@
           });
         }
 
-        // Period section
         renderPeriodSync();
         const keys = getDaysInPeriod();
         let totPkg = 0;
@@ -2283,7 +2551,6 @@
         badge.textContent = locked ? '🔒 Bloqueado' : 'Salvo auto';
         badge.classList.toggle('locked', locked);
 
-        // Sync inputs unless user is actively typing
         const inputIds = ['inGasPrice', 'inKmCarro', 'inKmMoto', 'inBaseH', 'inBaseM', 'inSepH', 'inSepM', 'inEntH', 'inEntM'];
         if (!skipInputSync) {
           document.getElementById('inGasPrice').value = fmtInputDec(p.gasPrice ?? state.settings.defaultGas);
@@ -2304,7 +2571,6 @@
           document.getElementById(id).classList.toggle('locked-box', locked);
         });
 
-        // Summary values
         document.getElementById('resGasCost').textContent = fmtBRL(m.gasCost);
         document.getElementById('resGasSub').textContent =
           `Carro ${fmtCompactKm(m.params.kmlCarro)} km / litro • Moto ${fmtCompactKm(m.params.kmlMoto)} km / litro • Gasolina ${fmtBRL(m.gasPrice)} / litro`;
@@ -2326,7 +2592,6 @@
         document.getElementById('resTotalKm').textContent =
           `${fmtNum(m.totalKm, 1)} km (${fmtCompactKm(m.kmCarro)} carro + ${fmtCompactKm(m.kmMoto)} moto)`;
 
-        // Period profit summary
         renderPeriodSync();
         const keys = getDaysInPeriod();
         let pGross = 0, pCost = 0, pNet = 0, pMin = 0, pKmC = 0, pKmM = 0;
@@ -2391,11 +2656,95 @@
         }
       }
 
+      function renderCustos() {
+        renderPeriodSync();
+        const keys = getDaysInPeriod();
+
+        let pGross = 0, pNet = 0, pCost = 0;
+        let pGasC = 0, pGasM = 0, pMaintC = 0, pMaintM = 0;
+        let pKmC = 0, pKmM = 0, pLitC = 0, pLitM = 0;
+
+        keys.forEach(k => {
+          const dm = computeDayMetrics(ensureDay(k));
+          pGross += dm.gross;
+          pNet += dm.netProfit;
+          pCost += dm.totalCost;
+          pGasC += dm.gasCarroCost;
+          pGasM += dm.gasMotoCost;
+          pMaintC += dm.maintCarroCost;
+          pMaintM += dm.maintMotoCost;
+          pKmC += dm.kmCarro;
+          pKmM += dm.kmMoto;
+          pLitC += dm.litrosCarro;
+          pLitM += dm.litrosMoto;
+        });
+
+        document.getElementById('custosTotalPeriod').textContent = fmtBRL(pCost);
+        document.getElementById('custosPeriodGross').textContent = fmtBRL(pGross);
+        document.getElementById('custosPeriodNet').textContent = fmtBRL(pNet);
+
+        document.getElementById('custosGasCarroVal').textContent = fmtBRL(pGasC);
+        document.getElementById('custosGasCarroSub').textContent =
+          `${fmtNum(pKmC, 1)} km rodados • ~${fmtNum(pLitC, 1)} L para repor`;
+
+        document.getElementById('custosGasMotoVal').textContent = fmtBRL(pGasM);
+        document.getElementById('custosGasMotoSub').textContent =
+          `${fmtNum(pKmM, 1)} km rodados • ~${fmtNum(pLitM, 1)} L para repor`;
+
+        document.getElementById('custosMaintCarroVal').textContent = fmtBRL(pMaintC);
+        document.getElementById('custosMaintCarroSub').textContent =
+          `Caixinha carro • ${fmtNum(pKmC, 1)} km`;
+
+        document.getElementById('custosMaintMotoVal').textContent = fmtBRL(pMaintM);
+        document.getElementById('custosMaintMotoSub').textContent =
+          `Caixinha moto • ${fmtNum(pKmM, 1)} km`;
+
+        document.getElementById('custosSumGas').textContent = fmtBRL(pGasC + pGasM);
+        document.getElementById('custosSumMaint').textContent = fmtBRL(pMaintC + pMaintM);
+
+        const listEl = document.getElementById('custosDaysList');
+        if (!keys.length) {
+          listEl.innerHTML = `<div class="empty-note">Nenhum dia encontrado neste período.</div>`;
+        } else {
+          listEl.innerHTML = keys.map(k => {
+            const d = ensureDay(k);
+            const dm = computeDayMetrics(d);
+            const isSel = k === selectedDate;
+            const lockTag = d.locked ? `<span class="mini-lock-badge">🔒 Travado</span>` : '';
+            return `
+              <button class="day-item ${isSel ? 'selected-amber' : ''}" data-day-key="${k}">
+                <div class="day-left">
+                  <span class="day-dot"></span>
+                  <div>
+                    <div class="day-date-line">${formatDateBR(k)} • ${getWeekdayShort(k)} ${lockTag}</div>
+                    <div class="day-sub">Carro: ${fmtCompactKm(dm.kmCarro)} km • Moto: ${fmtCompactKm(dm.kmMoto)} km</div>
+                  </div>
+                </div>
+                <div class="day-right">
+                  <div class="day-val amber">${fmtBRL(dm.totalCost)}</div>
+                  <div class="day-action-txt">Gas: ${fmtBRL(dm.gasCost)} • Man: ${fmtBRL(dm.maintCost)}</div>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('.day-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              selectedDate = btn.dataset.dayKey;
+              switchTab('lucro');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          });
+        }
+      }
+
       function renderPeriodSync() {
         document.getElementById('periodFrom').value = state.period.from || '';
         document.getElementById('periodTo').value = state.period.to || '';
         document.getElementById('lucroPeriodFrom').value = state.period.from || '';
         document.getElementById('lucroPeriodTo').value = state.period.to || '';
+        document.getElementById('custosPeriodFrom').value = state.period.from || '';
+        document.getElementById('custosPeriodTo').value = state.period.to || '';
 
         document.querySelectorAll('.preset-pill').forEach(pill => {
           pill.classList.toggle('active', pill.dataset.preset === state.period.preset);
@@ -2406,6 +2755,21 @@
         renderHeader();
         renderContador();
         renderLucro(skipLucroInputs);
+        renderCustos();
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.getElementById('navContador').classList.toggle('active', tab === 'contador');
+        document.getElementById('navLucro').classList.toggle('active', tab === 'lucro');
+        document.getElementById('navCustos').classList.toggle('active-amber', tab === 'custos');
+
+        document.getElementById('tabContador').classList.toggle('active', tab === 'contador');
+        document.getElementById('tabLucro').classList.toggle('active', tab === 'lucro');
+        document.getElementById('tabCustos').classList.toggle('active', tab === 'custos');
+
+        renderAll();
+        window.scrollTo({ top: 0 });
       }
 
       // ===== COPY HELPERS =====
@@ -2431,13 +2795,14 @@
           `📦 *Resumo do Dia — ${formatDateBR(dateKey)} (${getWeekdayShort(dateKey)})*${d.locked ? ' 🔒' : ''}`,
           `• Pacotes: ${m.count} (${fmtBRL(m.params.rate)}/pct)`,
           `• Ganho Bruto: ${fmtBRL(m.gross)}`,
-          `• Gasolina: ${fmtBRL(m.gasCost)} (R$ ${fmtNum(m.gasPrice, 2)}/L)`,
-          `• Manutenção: ${fmtBRL(m.maintCost)}`,
+          `• Gasolina Carro: ${fmtBRL(m.gasCarroCost)} (${fmtCompactKm(m.kmCarro)} km)`,
+          `• Gasolina Moto: ${fmtBRL(m.gasMotoCost)} (${fmtCompactKm(m.kmMoto)} km)`,
+          `• Manutenção Carro: ${fmtBRL(m.maintCarroCost)}`,
+          `• Manutenção Moto: ${fmtBRL(m.maintMotoCost)}`,
           `• Custos Totais: ${fmtBRL(m.totalCost)}`,
           `• *Lucro Líquido Real: ${fmtBRL(m.netProfit)}*`,
           `• Margem: ${fmtNum(m.margin, 1)}% | Lucro/pct: ${fmtBRL(m.profitPerPkg)}`,
-          `• Tempo Total: ${fmtMinutes(m.totalMin)} | Ganho/hora: ${fmtBRL(m.profitPerHour)}/h`,
-          `• KM Total: ${fmtNum(m.totalKm, 1)} km (${fmtCompactKm(m.kmCarro)} carro + ${fmtCompactKm(m.kmMoto)} moto)`
+          `• Tempo Total: ${fmtMinutes(m.totalMin)} | Ganho/hora: ${fmtBRL(m.profitPerHour)}/h`
         ].join('\n');
       }
 
@@ -2482,6 +2847,36 @@
         ].join('\n');
       }
 
+      function buildPeriodCostsText() {
+        const keys = getDaysInPeriod();
+        let gross = 0, net = 0, cost = 0;
+        let gasC = 0, gasM = 0, maintC = 0, maintM = 0;
+        let kmC = 0, kmM = 0, litC = 0, litM = 0;
+
+        keys.forEach(k => {
+          const m = computeDayMetrics(ensureDay(k));
+          gross += m.gross; net += m.netProfit; cost += m.totalCost;
+          gasC += m.gasCarroCost; gasM += m.gasMotoCost;
+          maintC += m.maintCarroCost; maintM += m.maintMotoCost;
+          kmC += m.kmCarro; kmM += m.kmMoto;
+          litC += m.litrosCarro; litM += m.litrosMoto;
+        });
+
+        return [
+          `⛽ *Custos e Reposição (${formatDateBR(state.period.from)} a ${formatDateBR(state.period.to)})*`,
+          `• *Custo Total no Período:* ${fmtBRL(cost)}`,
+          `  _(Bruto: ${fmtBRL(gross)} • Lucro: ${fmtBRL(net)})_`,
+          ``,
+          `🚗 Gasolina Carro: *${fmtBRL(gasC)}* (${fmtNum(kmC, 1)} km • ~${fmtNum(litC, 1)} L)`,
+          `🏍️ Gasolina Moto: *${fmtBRL(gasM)}* (${fmtNum(kmM, 1)} km • ~${fmtNum(litM, 1)} L)`,
+          `🔧 Manutenção Carro: *${fmtBRL(maintC)}*`,
+          `🛠️ Manutenção Moto: *${fmtBRL(maintM)}*`,
+          ``,
+          `📌 Total Combustível: *${fmtBRL(gasC + gasM)}*`,
+          `💰 Caixinha Manutenção (Carro + Moto): *${fmtBRL(maintC + maintM)}*`
+        ].join('\n');
+      }
+
       // ===== EVENT BINDINGS =====
       document.getElementById('btnPrevDay').addEventListener('click', () => {
         selectedDate = addDays(selectedDate, -1);
@@ -2500,7 +2895,6 @@
         }
       });
 
-      // Cadeado ao lado da seta
       document.getElementById('btnToggleLock').addEventListener('click', () => {
         const day = ensureDay(selectedDate);
         if (day.locked) {
@@ -2519,14 +2913,12 @@
         unlockCurrentDay();
       });
 
-      // Contador buttons
       document.getElementById('btnAddOne').addEventListener('click', handleAddOne);
       document.getElementById('btnMinusOne').addEventListener('click', handleMinusOne);
       document.getElementById('btnUndo').addEventListener('click', handleUndo);
       document.getElementById('btnQuickAdd').addEventListener('click', handleQuickAdd);
       document.getElementById('btnQuickSet').addEventListener('click', handleQuickSet);
 
-      // Edit rate modal
       document.getElementById('btnEditRate').addEventListener('click', () => {
         const day = ensureDay(selectedDate);
         if (day.locked) return notifyLocked();
@@ -2552,7 +2944,6 @@
         showToast(`Valor atualizado para ${fmtBRL(val)}/pacote.`);
       });
 
-      // Sub-tabs
       document.getElementById('subTabPeriodoBtn').addEventListener('click', () => {
         activeSubTab = 'periodo';
         document.getElementById('subTabPeriodoBtn').classList.add('active');
@@ -2569,7 +2960,6 @@
         document.getElementById('subViewPeriodo').style.display = 'none';
       });
 
-      // Period presets & date inputs
       document.querySelectorAll('.preset-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           const preset = btn.dataset.preset;
@@ -2598,8 +2988,13 @@
       document.getElementById('lucroPeriodTo').addEventListener('change', (e) => {
         onPeriodRangeChange(document.getElementById('lucroPeriodFrom').value, e.target.value);
       });
+      document.getElementById('custosPeriodFrom').addEventListener('change', (e) => {
+        onPeriodRangeChange(e.target.value, document.getElementById('custosPeriodTo').value);
+      });
+      document.getElementById('custosPeriodTo').addEventListener('change', (e) => {
+        onPeriodRangeChange(document.getElementById('custosPeriodFrom').value, e.target.value);
+      });
 
-      // Clear day
       document.getElementById('btnClearDay').addEventListener('click', () => {
         const day = ensureDay(selectedDate);
         if (day.locked) return notifyLocked();
@@ -2622,7 +3017,6 @@
         showToast('Registros do dia zerados.');
       });
 
-      // Copy buttons
       document.getElementById('btnCopySummary').addEventListener('click', () => {
         copyText(buildPeriodText(false), 'Resumo do período copiado!');
       });
@@ -2632,8 +3026,10 @@
       document.getElementById('btnCopyPeriodProfit').addEventListener('click', () => {
         copyText(buildPeriodText(true), 'Resumo de lucro do período copiado!');
       });
+      document.getElementById('btnCopyPeriodCosts').addEventListener('click', () => {
+        copyText(buildPeriodCostsText(), 'Resumo de custos copiado!');
+      });
 
-      // Lucro live inputs
       function bindProfitInput(id, field, isInt = false, maxVal = null) {
         const el = document.getElementById(id);
         el.addEventListener('input', () => {
@@ -2645,6 +3041,7 @@
           day.profit[field] = val;
           saveState();
           renderLucro(true);
+          renderCustos();
         });
       }
 
@@ -2658,7 +3055,6 @@
       bindProfitInput('inEntH', 'entH', true, 24);
       bindProfitInput('inEntM', 'entM', true, 59);
 
-      // Settings modal
       document.getElementById('btnOpenSettings').addEventListener('click', () => {
         document.getElementById('cfgKmlCarro').value = fmtInputDec(state.settings.kmlCarro);
         document.getElementById('cfgKmlMoto').value = fmtInputDec(state.settings.kmlMoto);
@@ -2693,7 +3089,6 @@
         showToast('Médias atualizadas!');
       });
 
-      // Backup Export / Import
       document.getElementById('btnExportBackup').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2735,27 +3130,10 @@
       });
 
       // Bottom navigation
-      document.getElementById('navContador').addEventListener('click', () => {
-        activeTab = 'contador';
-        document.getElementById('navContador').classList.add('active');
-        document.getElementById('navLucro').classList.remove('active');
-        document.getElementById('tabContador').classList.add('active');
-        document.getElementById('tabLucro').classList.remove('active');
-        renderHeader();
-        window.scrollTo({ top: 0 });
-      });
+      document.getElementById('navContador').addEventListener('click', () => switchTab('contador'));
+      document.getElementById('navLucro').addEventListener('click', () => switchTab('lucro'));
+      document.getElementById('navCustos').addEventListener('click', () => switchTab('custos'));
 
-      document.getElementById('navLucro').addEventListener('click', () => {
-        activeTab = 'lucro';
-        document.getElementById('navLucro').classList.add('active');
-        document.getElementById('navContador').classList.remove('active');
-        document.getElementById('tabLucro').classList.add('active');
-        document.getElementById('tabContador').classList.remove('active');
-        renderAll();
-        window.scrollTo({ top: 0 });
-      });
-
-      // Close modals on backdrop click
       document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
         backdrop.addEventListener('click', (e) => {
           if (e.target === backdrop) backdrop.classList.remove('open');
