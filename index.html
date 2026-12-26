@@ -950,7 +950,7 @@
     }
 
     .cost-hero {
-      margin: 14px 0 12px;
+      margin: 10px 0 12px;
       padding: 16px 14px;
       border-radius: 14px;
       background: linear-gradient(180deg, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0.04) 100%);
@@ -1663,6 +1663,85 @@
 
     <!-- ================= TAB 3: CUSTOS ================= -->
     <main id="tabCustos" class="tab-view">
+      <!-- CARD 1: RESUMO DE CUSTOS DO DIA SELECIONADO -->
+      <div class="card">
+        <div class="card-head" style="margin-bottom: 6px;">
+          <div class="label-muted">RESUMO DO DIA — <span id="custosDayHeading" style="color: var(--text);">--/--/----</span></div>
+          <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 700;" id="custosDayPkgBadge">0 pct</span>
+        </div>
+
+        <div class="cost-hero">
+          <div class="profit-hero-label">CUSTO TOTAL DO DIA</div>
+          <div class="profit-hero-val amber" id="custosTotalDay">R$ 0,00</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
+            Bruto: <strong style="color: var(--text);" id="custosDayGross">R$ 0,00</strong> • Lucro: <strong style="color: var(--green);" id="custosDayNet">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="cost-breakdown-list">
+          <div class="cost-item-card">
+            <div class="cost-item-left">
+              <div class="cost-badge-icon fuel-car">🚗</div>
+              <div>
+                <div class="cost-item-title">Custo com gasolina carro</div>
+                <div class="cost-item-sub" id="custosDayGasCarroSub">0,0 km rodados • ~0,0 L para repor</div>
+              </div>
+            </div>
+            <div class="cost-item-val" id="custosDayGasCarroVal">R$ 0,00</div>
+          </div>
+
+          <div class="cost-item-card">
+            <div class="cost-item-left">
+              <div class="cost-badge-icon fuel-moto">🏍️</div>
+              <div>
+                <div class="cost-item-title">Custo com gasolina moto</div>
+                <div class="cost-item-sub" id="custosDayGasMotoSub">0,0 km rodados • ~0,0 L para repor</div>
+              </div>
+            </div>
+            <div class="cost-item-val" id="custosDayGasMotoVal">R$ 0,00</div>
+          </div>
+
+          <div class="cost-item-card">
+            <div class="cost-item-left">
+              <div class="cost-badge-icon maint-car">🔧</div>
+              <div>
+                <div class="cost-item-title">Custo com manutenção carro</div>
+                <div class="cost-item-sub" id="custosDayMaintCarroSub">Caixinha carro • 0,0 km</div>
+              </div>
+            </div>
+            <div class="cost-item-val maint" id="custosDayMaintCarroVal">R$ 0,00</div>
+          </div>
+
+          <div class="cost-item-card">
+            <div class="cost-item-left">
+              <div class="cost-badge-icon maint-moto">🛠️</div>
+              <div>
+                <div class="cost-item-title">Custo com manutenção moto</div>
+                <div class="cost-item-sub" id="custosDayMaintMotoSub">Caixinha moto • 0,0 km</div>
+              </div>
+            </div>
+            <div class="cost-item-val maint" id="custosDayMaintMotoVal">R$ 0,00</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="kpi-box">
+            <div class="kpi-label">TOTAL GASOLINA (DIA)</div>
+            <div class="kpi-val amber" id="custosDaySumGas">R$ 0,00</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">CAIXINHA MANUT. (DIA)</div>
+            <div class="kpi-val" style="color: var(--blue);" id="custosDaySumMaint">R$ 0,00</div>
+          </div>
+        </div>
+
+        <button class="copy-day-btn amber-btn" id="btnCopyDayCosts">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>COPIAR CUSTOS DO DIA</span>
+        </button>
+      </div>
+
+      <!-- CARD 2: CUSTO POR PERÍODO / QUINZENA -->
       <div class="card">
         <div class="label-muted" style="margin-bottom: 10px;">CUSTO POR PERÍODO / QUINZENA</div>
 
@@ -1684,7 +1763,7 @@
           </div>
         </div>
 
-        <div class="cost-hero">
+        <div class="cost-hero" style="margin-top: 14px;">
           <div class="profit-hero-label">CUSTO TOTAL NO PERÍODO</div>
           <div class="profit-hero-val amber" id="custosTotalPeriod">R$ 0,00</div>
           <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
@@ -1699,7 +1778,7 @@
               <div class="cost-badge-icon fuel-car">🚗</div>
               <div>
                 <div class="cost-item-title">Custo total com gasolina carro</div>
-                <div class="cost-item-sub" id="custosGasCarroSub">0,0 km • ~0,0 L para repor</div>
+                <div class="cost-item-sub" id="custosGasCarroSub">0,0 km rodados • ~0,0 L para repor</div>
               </div>
             </div>
             <div class="cost-item-val" id="custosGasCarroVal">R$ 0,00</div>
@@ -1710,7 +1789,7 @@
               <div class="cost-badge-icon fuel-moto">🏍️</div>
               <div>
                 <div class="cost-item-title">Custo total com gasolina moto</div>
-                <div class="cost-item-sub" id="custosGasMotoSub">0,0 km • ~0,0 L para repor</div>
+                <div class="cost-item-sub" id="custosGasMotoSub">0,0 km rodados • ~0,0 L para repor</div>
               </div>
             </div>
             <div class="cost-item-val" id="custosGasMotoVal">R$ 0,00</div>
@@ -1751,7 +1830,7 @@
           </div>
         </div>
 
-        <div class="label-muted" style="margin-top: 12px;">DIAS NO PERÍODO</div>
+        <div class="label-muted" style="margin-top: 12px;">DIAS NO PERÍODO (TOQUE PARA VER O DIA)</div>
         <div class="days-list" id="custosDaysList"></div>
 
         <button class="copy-day-btn amber-btn" id="btnCopyPeriodCosts">
@@ -2420,7 +2499,6 @@
           });
         }
 
-        // Mostrar banner de bloqueio nas abas de edição (Contador e Lucro)
         document.getElementById('lockBanner').classList.toggle('visible', locked && activeTab !== 'custos');
       }
 
@@ -2658,6 +2736,38 @@
 
       function renderCustos() {
         renderPeriodSync();
+
+        // ===== 1. RESUMO DO DIA SELECIONADO =====
+        const day = ensureDay(selectedDate);
+        const mDay = computeDayMetrics(day);
+
+        document.getElementById('custosDayHeading').textContent = `${formatDateBR(selectedDate)} (${getWeekdayShort(selectedDate)})`;
+        document.getElementById('custosDayPkgBadge').textContent = `${mDay.count} pct • ${fmtNum(mDay.totalKm, 1)} km`;
+
+        document.getElementById('custosTotalDay').textContent = fmtBRL(mDay.totalCost);
+        document.getElementById('custosDayGross').textContent = fmtBRL(mDay.gross);
+        document.getElementById('custosDayNet').textContent = fmtBRL(mDay.netProfit);
+
+        document.getElementById('custosDayGasCarroVal').textContent = fmtBRL(mDay.gasCarroCost);
+        document.getElementById('custosDayGasCarroSub').textContent =
+          `${fmtNum(mDay.kmCarro, 1)} km rodados • ~${fmtNum(mDay.litrosCarro, 1)} L para repor`;
+
+        document.getElementById('custosDayGasMotoVal').textContent = fmtBRL(mDay.gasMotoCost);
+        document.getElementById('custosDayGasMotoSub').textContent =
+          `${fmtNum(mDay.kmMoto, 1)} km rodados • ~${fmtNum(mDay.litrosMoto, 1)} L para repor`;
+
+        document.getElementById('custosDayMaintCarroVal').textContent = fmtBRL(mDay.maintCarroCost);
+        document.getElementById('custosDayMaintCarroSub').textContent =
+          `Caixinha carro • ${fmtNum(mDay.kmCarro, 1)} km`;
+
+        document.getElementById('custosDayMaintMotoVal').textContent = fmtBRL(mDay.maintMotoCost);
+        document.getElementById('custosDayMaintMotoSub').textContent =
+          `Caixinha moto • ${fmtNum(mDay.kmMoto, 1)} km`;
+
+        document.getElementById('custosDaySumGas').textContent = fmtBRL(mDay.gasCost);
+        document.getElementById('custosDaySumMaint').textContent = fmtBRL(mDay.maintCost);
+
+        // ===== 2. CUSTO POR PERÍODO / QUINZENA =====
         const keys = getDaysInPeriod();
 
         let pGross = 0, pNet = 0, pCost = 0;
@@ -2731,7 +2841,7 @@
           listEl.querySelectorAll('.day-item').forEach(btn => {
             btn.addEventListener('click', () => {
               selectedDate = btn.dataset.dayKey;
-              switchTab('lucro');
+              renderAll();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             });
           });
@@ -2803,6 +2913,24 @@
           `• *Lucro Líquido Real: ${fmtBRL(m.netProfit)}*`,
           `• Margem: ${fmtNum(m.margin, 1)}% | Lucro/pct: ${fmtBRL(m.profitPerPkg)}`,
           `• Tempo Total: ${fmtMinutes(m.totalMin)} | Ganho/hora: ${fmtBRL(m.profitPerHour)}/h`
+        ].join('\n');
+      }
+
+      function buildDayCostsText(dateKey) {
+        const d = ensureDay(dateKey);
+        const m = computeDayMetrics(d);
+        return [
+          `⛽ *Custos do Dia — ${formatDateBR(dateKey)} (${getWeekdayShort(dateKey)})*${d.locked ? ' 🔒' : ''}`,
+          `• *Custo Total do Dia:* ${fmtBRL(m.totalCost)}`,
+          `  _(Bruto: ${fmtBRL(m.gross)} • Lucro: ${fmtBRL(m.netProfit)})_`,
+          ``,
+          `🚗 Gasolina Carro: *${fmtBRL(m.gasCarroCost)}* (${fmtNum(m.kmCarro, 1)} km • ~${fmtNum(m.litrosCarro, 1)} L)`,
+          `🏍️ Gasolina Moto: *${fmtBRL(m.gasMotoCost)}* (${fmtNum(m.kmMoto, 1)} km • ~${fmtNum(m.litrosMoto, 1)} L)`,
+          `🔧 Manutenção Carro: *${fmtBRL(m.maintCarroCost)}*`,
+          `🛠️ Manutenção Moto: *${fmtBRL(m.maintMotoCost)}*`,
+          ``,
+          `📌 Total Combustível (Dia): *${fmtBRL(m.gasCost)}*`,
+          `💰 Caixinha Manutenção (Dia): *${fmtBRL(m.maintCost)}*`
         ].join('\n');
       }
 
@@ -3025,6 +3153,9 @@
       });
       document.getElementById('btnCopyPeriodProfit').addEventListener('click', () => {
         copyText(buildPeriodText(true), 'Resumo de lucro do período copiado!');
+      });
+      document.getElementById('btnCopyDayCosts').addEventListener('click', () => {
+        copyText(buildDayCostsText(selectedDate), 'Custos do dia copiados!');
       });
       document.getElementById('btnCopyPeriodCosts').addEventListener('click', () => {
         copyText(buildPeriodCostsText(), 'Resumo de custos copiado!');
